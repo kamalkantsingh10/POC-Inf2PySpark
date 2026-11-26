@@ -1,0 +1,23 @@
+installation:
+  version: 6.12.4
+  installDate: 2026-11-26T09:26:00.862Z
+  lastUpdated: 2026-11-26T09:26:00.862Z
+  installShims: false
+modules:
+  - name: core
+    version: 6.12.4
+    installDate: 2026-11-26T09:26:00.738Z
+    lastUpdated: 2026-11-26T09:26:00.861Z
+    source: built-in
+    npmPackage: null
+    repoUrl: null
+  - name: bmm
+    version: 6.12.4
+    installDate: 2026-11-26T09:26:00.835Z
+    lastUpdated: 2026-11-26T09:26:00.862Z
+    source: built-in
+    npmPackage: null
+    repoUrl: null
+ides:
+  - claude-code
+  - github-copilot
