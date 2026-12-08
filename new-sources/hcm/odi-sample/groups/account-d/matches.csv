@@ -1,0 +1,6 @@
+"source_column_id","seq","r12_table","r12_column","rule_id","rule_group","target_table","target_column","filter","status","base_confidence","verified","transformation_rule","guards","route","reason"
+"odi-sample::scol::TRADE_DATA.CUSTOMER.ACCOUNT_ID","1","CUSTOMER","ACCOUNT_ID","E1","E","CUSTOMER","ACCOUNT_ID","","Direct","1.00","true","","G1:pass;G2:pass;G3:n/a;G4:verified;G5:pass","auto","E1 (identity test mapping)"
+"odi-sample::scol::TRADE_DATA.CUSTOMER.ACCOUNT_NAME","1","CUSTOMER","ACCOUNT_NAME","E1","E","CUSTOMER","ACCOUNT_NAME","","Direct","1.00","true","","G1:pass;G2:pass;G3:n/a;G4:verified;G5:pass","auto","E1 (identity test mapping)"
+"odi-sample::scol::TRADE_DATA.CUSTOMER.ACCOUNT_TAX_STATUS","1","CUSTOMER","ACCOUNT_TAX_STATUS","E1","E","CUSTOMER","ACCOUNT_TAX_STATUS","","Direct","1.00","true","","G1:pass;G2:pass;G3:n/a;G4:verified;G5:pass","auto","E1 (identity test mapping)"
+"odi-sample::scol::TRADE_DATA.CUSTOMER.ACTION_TS","1","CUSTOMER","ACTION_TS","E1","E","CUSTOMER","ACTION_TS","","Direct","1.00","true","","G1:pass;G2:pass;G3:n/a;G4:verified;G5:pass","auto","E1 (identity test mapping)"
+"odi-sample::scol::TRADE_DATA.CUSTOMER.ACTION_TYPE","1","CUSTOMER","ACTION_TYPE","E1","E","CUSTOMER","ACTION_TYPE","","Direct","1.00","true","","G1:pass;G2:pass;G3:n/a;G4:verified;G5:pass","auto","E1 (identity test mapping)"

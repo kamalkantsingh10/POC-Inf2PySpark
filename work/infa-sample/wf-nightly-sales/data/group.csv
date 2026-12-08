@@ -1,0 +1,4 @@
+"mapping_id"
+"infa-sample::mapping::SALES_DW.m_DIM_CUSTOMER"
+"infa-sample::mapping::SALES_DW.m_FACT_ORDER_DAILY"
+"infa-sample::mapping::SALES_DW.m_LEGACY_ADDRESS_NORMALIZE"

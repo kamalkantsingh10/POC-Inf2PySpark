@@ -1,0 +1,4 @@
+"row_id","group","r12_table","seq","fusion_table","join_condition","row_filter","citations","review_action","review_file"
+"infa-sample::join::wf-nightly-sales.CUSTOMERS.1","wf-nightly-sales","CUSTOMERS","1","CUSTOMERS","","","[kb:infa-sample::source::SALES_DW.CRM_ORA.CUSTOMERS]","accept","reviews/review-wf-nightly-sales-1.csv"
+"infa-sample::join::wf-nightly-sales.ORDERS.1","wf-nightly-sales","ORDERS","1","ORDERS","","","[kb:infa-sample::source::SALES_DW.ERP_ORA.ORDERS]","accept","reviews/review-wf-nightly-sales-1.csv"
+"infa-sample::join::wf-nightly-sales.ORDER_LINES.1","wf-nightly-sales","ORDER_LINES","1","ORDER_LINES","","","[kb:infa-sample::source::SALES_DW.ERP_ORA.ORDER_LINES]","accept","reviews/review-wf-nightly-sales-1.csv"

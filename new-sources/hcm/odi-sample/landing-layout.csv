@@ -1,0 +1,8 @@
+"fusion_table","fusion_column","data_type","length","held_from","groups"
+"ACCOUNT_D","","","","","account-d"
+"CUSTOMER","","","","","account-d"
+"CUSTOMER","ACCOUNT_ID","NUMBER","","","account-d"
+"CUSTOMER","ACCOUNT_NAME","VARCHAR2","","","account-d"
+"CUSTOMER","ACCOUNT_TAX_STATUS","NUMBER","","","account-d"
+"CUSTOMER","ACTION_TS","DATE","","","account-d"
+"CUSTOMER","ACTION_TYPE","VARCHAR2","","","account-d"

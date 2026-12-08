@@ -1,0 +1,3 @@
+"r12_table","seq","fusion_table","join_condition","row_filter","citations"
+"ACCOUNT_D","1","ACCOUNT_D","","","[kb:odi-sample::odi_datastore::EDW.ACCOUNT_D]"
+"CUSTOMER","1","CUSTOMER","","","[kb:odi-sample::odi_datastore::TRADE_DATA.CUSTOMER]"

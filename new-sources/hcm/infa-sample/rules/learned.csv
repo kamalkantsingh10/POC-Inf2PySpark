@@ -1,0 +1,3 @@
+"rule_id","group","precedence","match","target_table","target_column","filter","status","base_confidence","source","owner","verified"
+"H1:CUSTOMERS.LAST_NAME","H","0","r12_table=CUSTOMERS;r12_column=LAST_NAME","CUSTOMERS","LAST_NAME","","Direct","1.00","reviews/review-wf-nightly-sales-1.csv","HCM team","true"
+"H1:ORDERS.STATUS","H","0","r12_table=ORDERS;r12_column=STATUS","ORDERS","STATUS","","Direct","1.00","reviews/review-wf-nightly-sales-1.csv","HCM team","true"

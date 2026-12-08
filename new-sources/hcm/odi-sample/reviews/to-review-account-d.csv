@@ -1,0 +1,4 @@
+"row_kind","row_id","r12_table","r12_column","seq","fusion_table","fusion_column","filter_condition","transformation_rule","s1_status","rule_id","confidence","rationale","sources","review_flag","reason_routed"
+"join_path","odi-sample::join::account-d.ACCOUNT_D.1","ACCOUNT_D","","1","ACCOUNT_D","","","","","","","","[kb:odi-sample::odi_datastore::EDW.ACCOUNT_D]","review","every join path is reviewed"
+"join_path","odi-sample::join::account-d.CUSTOMER.1","CUSTOMER","","1","CUSTOMER","","","","","","","","[kb:odi-sample::odi_datastore::TRADE_DATA.CUSTOMER]","review","every join path is reviewed"
+"column","odi-sample::map::account-d.odi-sample\:\:scol\:\:TRADE_DATA\.CUSTOMER\.ACCOUNT_TAX_STATUS.1","CUSTOMER","ACCOUNT_TAX_STATUS","1","CUSTOMER","ACCOUNT_TAX_STATUS","","","Direct","E1","1.00","E1 (identity test mapping)","rule E1","auto","spot check"
