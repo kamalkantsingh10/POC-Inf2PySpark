@@ -1,0 +1,6 @@
+"row_id","action","target_table","target_column","note"
+"infa-sample::join::wf-nightly-sales.CUSTOMERS.1","accept","","","TEST REVIEW of the identity test mapping"
+"infa-sample::join::wf-nightly-sales.ORDERS.1","accept","","","TEST REVIEW of the identity test mapping"
+"infa-sample::join::wf-nightly-sales.ORDER_LINES.1","accept","","","TEST REVIEW of the identity test mapping"
+"infa-sample::map::wf-nightly-sales.infa-sample\:\:scol\:\:SALES_DW\.CRM_ORA\.CUSTOMERS\.LAST_NAME.1","accept","","","TEST REVIEW of the identity test mapping"
+"infa-sample::map::wf-nightly-sales.infa-sample\:\:scol\:\:SALES_DW\.ERP_ORA\.ORDERS\.STATUS.1","accept","","","TEST REVIEW of the identity test mapping"

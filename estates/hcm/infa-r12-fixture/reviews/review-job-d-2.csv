@@ -1,0 +1,2 @@
+"row_id","action","target_table","target_column","note"
+"infa-r12-fixture::map::job-d.infa-r12-fixture\:\:scol\:\:HR_DW\.APPS_ORA\.PER_JOBS\.BENCHMARK_JOB_FLAG.1","accept","","","TEST REVIEW: the functional team confirms Y and N are kept as they are"

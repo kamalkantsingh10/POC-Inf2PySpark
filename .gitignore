@@ -5,8 +5,15 @@ build/
 kb/
 **/slice/
 
-# Saved Oracle Tables and Views pages: Oracle content is never committed
-new-sources/hcm/*/inputs/fusion-pages/
+# Offline copies of Oracle's Tables and Views pages: Oracle content is never committed
+estates/hcm/*/fusion-pages/
+
+# Oracle reference documents (only the README is committed), and the facts quoting them
+estates/hcm/ref/*
+!estates/hcm/ref/README.md
+!estates/hcm/ref/documents.csv
+!estates/hcm/ref/test-*
+new-sources/hcm/*/facts.csv
 
 # BMAD generated renders and personal config
 _bmad/render/
