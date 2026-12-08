@@ -1,0 +1,4 @@
+"r12_table","seq","fusion_table","join_condition","row_filter","sources"
+"CUSTOMERS","1","CUSTOMERS","","","[kb:infa::source::SALES_DW.CRM_ORA.CUSTOMERS]"
+"ORDERS","1","ORDERS","","","[kb:infa::source::SALES_DW.ERP_ORA.ORDERS]"
+"ORDER_LINES","1","ORDER_LINES","","","[kb:infa::source::SALES_DW.ERP_ORA.ORDER_LINES]"

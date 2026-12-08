@@ -1,0 +1,3 @@
+"finding_id","check","file","row_id","message"
+"F0001","finding_without_verdict","data/finding-verdicts.csv","F1","finding F1 has no verdict: the group owner says keep, change or design (data/findings.csv)"
+"F0002","finding_without_verdict","data/finding-verdicts.csv","F2","finding F2 has no verdict: the group owner says keep, change or design (data/findings.csv)"

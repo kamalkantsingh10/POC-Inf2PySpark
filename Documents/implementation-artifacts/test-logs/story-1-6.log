@@ -1,0 +1,47 @@
+## 1.6 edge cases 2026-11-26T16:21:49Z
+### before the fix (found by hand): BOM lost the [Global] section; Latin-1 Köln became K�ln; .prm not counted as read
+### after the fix
+extract bom-estate: read 1 files, skipped 0, 1 rows, 0 not-read rows, 0 errors -> /tmp/claude-1000/-home-kamal-office-work-POC-Inf2PySpark/1c5a860b-505f-4575-a823-905019c416d4/scratchpad/edge16/fixed-bom-estate
+"row_id","parent_id","position","file","section","name","value","withheld"
+"bom-estate::parameter::Global.$$A","","2","parameters/a.prm","Global","$$A","1","false"
+"kind","file","location","object_id","message"
+extract latin-estate: read 1 files, skipped 0, 1 rows, 0 not-read rows, 1 errors -> /tmp/claude-1000/-home-kamal-office-work-POC-Inf2PySpark/1c5a860b-505f-4575-a823-905019c416d4/scratchpad/edge16/fixed-latin-estate
+"row_id","parent_id","position","file","section","name","value","withheld"
+"latin-estate::parameter::Global.$$CITY","","2","parameters/a.prm","Global","$$CITY","Köln","false"
+"kind","file","location","object_id","message"
+"not_utf8","parameters/a.prm","","","the file is not valid UTF-8; each byte was read as one ISO-8859-1 character so nothing is lost, but a person must confirm the file's real encoding"
+### samples
+extract infa-sample: read 2 files, skipped 1, 593 rows, 4 not-read rows, 5 errors -> /tmp/claude-1000/-home-kamal-office-work-POC-Inf2PySpark/1c5a860b-505f-4575-a823-905019c416d4/scratchpad/kbtry/infa-sample
+"object_type","table_name","found","written","merged","difference"
+extract infa-sample-2: read 9 files, skipped 0, 756 rows, 21 not-read rows, 15 errors -> /tmp/claude-1000/-home-kamal-office-work-POC-Inf2PySpark/1c5a860b-505f-4575-a823-905019c416d4/scratchpad/kbtry/infa-sample-2
+"object_type","table_name","found","written","merged","difference"
+### parameters read from infa-sample-2
+"row_id","parent_id","position","file","section","name","value","withheld"
+"infa-sample-2::parameter::Global.$$BATCH_SIZE","","10","parameters/params_daily_load.prm","Global","$$BATCH_SIZE","10000","false"
+"infa-sample-2::parameter::Global.$$DB_CONNECTION","","7","parameters/params_daily_load.prm","Global","$$DB_CONNECTION","ORACLE_PROD","false"
+"infa-sample-2::parameter::Global.$$ENVIRONMENT","","12","parameters/params_daily_load.prm","Global","$$ENVIRONMENT","PRODUCTION","false"
+"infa-sample-2::parameter::Global.$$LOAD_DATE","","9","parameters/params_daily_load.prm","Global","$$LOAD_DATE","2026-03-23","false"
+"infa-sample-2::parameter::Global.$$LOG_LEVEL","","11","parameters/params_daily_load.prm","Global","$$LOG_LEVEL","INFO","false"
+"infa-sample-2::parameter::Global.$$SCHEMA_NAME","","8","parameters/params_daily_load.prm","Global","$$SCHEMA_NAME","SALES","false"
+"infa-sample-2::parameter::WF_DAILY_SALES_LOAD\.s_M_LOAD_CUSTOMERS.$$FILTER_COUNTRY","","18","parameters/params_daily_load.prm","WF_DAILY_SALES_LOAD.s_M_LOAD_CUSTOMERS","$$FILTER_COUNTRY","ALL","false"
+"infa-sample-2::parameter::WF_DAILY_SALES_LOAD\.s_M_LOAD_CUSTOMERS.$$TARGET_SCHEMA","","15","parameters/params_daily_load.prm","WF_DAILY_SALES_LOAD.s_M_LOAD_CUSTOMERS","$$TARGET_SCHEMA","SILVER","false"
+"infa-sample-2::parameter::WF_DAILY_SALES_LOAD\.s_M_LOAD_CUSTOMERS.$$TARGET_TABLE","","16","parameters/params_daily_load.prm","WF_DAILY_SALES_LOAD.s_M_LOAD_CUSTOMERS","$$TARGET_TABLE","DIM_CUSTOMER","false"
+"infa-sample-2::parameter::WF_DAILY_SALES_LOAD\.s_M_LOAD_CUSTOMERS.$$TRUNCATE_FLAG","","17","parameters/params_daily_load.prm","WF_DAILY_SALES_LOAD.s_M_LOAD_CUSTOMERS","$$TRUNCATE_FLAG","N","false"
+"infa-sample-2::parameter::WF_DAILY_SALES_LOAD\.s_M_LOAD_ORDERS.$$MAX_DISCOUNT_PCT","","25","parameters/params_daily_load.prm","WF_DAILY_SALES_LOAD.s_M_LOAD_ORDERS","$$MAX_DISCOUNT_PCT","50","false"
+"infa-sample-2::parameter::WF_DAILY_SALES_LOAD\.s_M_LOAD_ORDERS.$$MIN_ORDER_DATE","","24","parameters/params_daily_load.prm","WF_DAILY_SALES_LOAD.s_M_LOAD_ORDERS","$$MIN_ORDER_DATE","2025-01-01","false"
+"infa-sample-2::parameter::WF_DAILY_SALES_LOAD\.s_M_LOAD_ORDERS.$$TARGET_SCHEMA","","21","parameters/params_daily_load.prm","WF_DAILY_SALES_LOAD.s_M_LOAD_ORDERS","$$TARGET_SCHEMA","SILVER","false"
+"infa-sample-2::parameter::WF_DAILY_SALES_LOAD\.s_M_LOAD_ORDERS.$$TARGET_TABLE","","22","parameters/params_daily_load.prm","WF_DAILY_SALES_LOAD.s_M_LOAD_ORDERS","$$TARGET_TABLE","FACT_ORDERS","false"
+"infa-sample-2::parameter::WF_DAILY_SALES_LOAD\.s_M_LOAD_ORDERS.$$TRUNCATE_FLAG","","23","parameters/params_daily_load.prm","WF_DAILY_SALES_LOAD.s_M_LOAD_ORDERS","$$TRUNCATE_FLAG","Y","false"
+"infa-sample-2::parameter::WF_DAILY_SALES_LOAD\.s_M_UPSERT_INVENTORY.$$MERGE_KEY","","30","parameters/params_daily_load.prm","WF_DAILY_SALES_LOAD.s_M_UPSERT_INVENTORY","$$MERGE_KEY","PRODUCT_ID","false"
+"infa-sample-2::parameter::WF_DAILY_SALES_LOAD\.s_M_UPSERT_INVENTORY.$$TARGET_SCHEMA","","28","parameters/params_daily_load.prm","WF_DAILY_SALES_LOAD.s_M_UPSERT_INVENTORY","$$TARGET_SCHEMA","SILVER","false"
+"infa-sample-2::parameter::WF_DAILY_SALES_LOAD\.s_M_UPSERT_INVENTORY.$$TARGET_TABLE","","29","parameters/params_daily_load.prm","WF_DAILY_SALES_LOAD.s_M_UPSERT_INVENTORY","$$TARGET_TABLE","DIM_INVENTORY","false"
+"infa-sample-2::parameter::WF_DAILY_SALES_LOAD\.s_M_UPSERT_INVENTORY.$$UPDATE_COLUMNS","","31","parameters/params_daily_load.prm","WF_DAILY_SALES_LOAD.s_M_UPSERT_INVENTORY","$$UPDATE_COLUMNS","STOCK_QTY,LAST_RESTOCK_DATE","false"
+### unit tests
+PASS  InfaWorkflowTest.testCredentialsAreWithheldEverywhere
+PASS  InfaWorkflowTest.testParameterFileWithByteOrderMarkOrLatin1
+PASS  InfaWorkflowTest.testParameterFilesKeptExactly
+PASS  InfaWorkflowTest.testSessionOverridesAndConnections
+PASS  InfaWorkflowTest.testTablesForSessionsWorkflowsAndParameters
+PASS  InfaWorkflowTest.testWorkflowsLinksAndTaskInstances
+
+tests: 6 passed, 0 failed, 0 skipped

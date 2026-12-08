@@ -1,6 +1,0 @@
-"step","state","record_hash","findings","message"
-"1","passed","9f46f492cfdea824cb7d130d075f8373762714ca59b89c7382c564a880fb7b54","0","record valid, every check passes"
-"2","passed","0e79fb38bfd94f9527d8b5dbeaa3072c1c90aa9774b98e63cd2cfb2e33a21b77","0","record valid, every check passes"
-"3","not reached","","0","no record: the step has not passed its gate"
-"4","changed since","10eae5a33211dfa1d1f7b25cd5f58980062ed8fee36319ed1e46f1ea37facb34","1","missing since gated: checks/gate-3.record.csv"
-"5","changed since","0a4f07c6cd98d1f21e57ec60f0e3c0104bb22a0290bb8a195cf6bbbd957f4a5c","2","missing since gated: checks/gate-3.record.csv; changed since gated: data/to-be.csv; changed since gated: parts/as-is/040.md"

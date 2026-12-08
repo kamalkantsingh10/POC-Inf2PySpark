@@ -1,4 +1,0 @@
-"row_id","action","target_table","target_column","note"
-"odi-sample::join::account-d.ACCOUNT_D.1","accept","","","TEST REVIEW of the identity test mapping"
-"odi-sample::join::account-d.CUSTOMER.1","accept","","","TEST REVIEW of the identity test mapping"
-"odi-sample::map::account-d.odi-sample\:\:scol\:\:TRADE_DATA\.CUSTOMER\.ACCOUNT_TAX_STATUS.1","accept","","","TEST REVIEW of the identity test mapping"

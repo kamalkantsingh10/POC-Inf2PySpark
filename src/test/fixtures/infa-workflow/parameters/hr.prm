@@ -1,0 +1,13 @@
+# Test data: a parameter file for the workflow tests
+$$BEFORE=no section yet
+[Global]
+$$LOAD_DATE=2026-01-31
+$$DB_PASSWORD=s3cr3t
+
+[F.WF:wf_HR_NIGHTLY.ST:s_m_LOAD_JOBS]
+$$BG_ID=81
+$$TRAILING=keep   
+$$WITH_EQUALS=a=b=c
+$DBConnection_TGT=DW_TGT
+; a comment
+this line has no equals sign

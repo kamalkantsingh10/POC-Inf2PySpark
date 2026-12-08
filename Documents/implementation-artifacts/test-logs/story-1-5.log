@@ -1,0 +1,13 @@
+## 1.5 independent cross-check with Python ElementTree 2026-11-26T16:17:50Z
+infa-sample: 81 values compared, 0 mismatches, 0 missing
+infa-sample-2: 101 values compared, 0 mismatches, 0 missing
+## unit tests
+PASS  InfaMappingTest.testCredentialNamedParameterIsWithheld
+PASS  InfaMappingTest.testEveryExpressionEqualsTheSource
+PASS  InfaMappingTest.testExportOrderIsKeptInPosition
+PASS  InfaMappingTest.testExpressionsAreKeptExactly
+PASS  InfaMappingTest.testInstancesResolveToTheObjectsTheyUse
+PASS  InfaMappingTest.testTablesForEveryMappingObject
+PASS  InfaMappingTest.testUnknownTransformationTypeIsWrittenAndItsContentReported
+
+tests: 7 passed, 0 failed, 0 skipped

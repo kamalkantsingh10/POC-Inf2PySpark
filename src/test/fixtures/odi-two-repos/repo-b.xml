@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<SunopsisExport>
+<!-- Test data: hand-made ODI 12c exports from two repositories whose internal numbers clash (D110). -->
+<Admin RepositoryVersion="05.02.02.07" OdiVersion="12.2.1" IsLegacyIdCompatible="false" IsExportWithParents="true" />
+<Object class="com.sunopsis.dwg.dbobj.SnpProject">
+	<Field name="IProject" type="com.sunopsis.sql.DbInt"><![CDATA[1]]></Field>
+	<Field name="ProjectCode" type="java.lang.String"><![CDATA[FIN]]></Field>
+	<Field name="GlobalId" type="java.lang.String"><![CDATA[gp-b]]></Field>
+</Object>
+<Object class="com.sunopsis.dwg.dbobj.SnpFolder">
+	<Field name="IFolder" type="com.sunopsis.sql.DbInt"><![CDATA[1]]></Field>
+	<Field name="IProject" type="com.sunopsis.sql.DbInt"><![CDATA[1]]></Field>
+	<Field name="FolderName" type="java.lang.String"><![CDATA[Ledger]]></Field>
+	<Field name="GlobalId" type="java.lang.String"><![CDATA[gf-b]]></Field>
+</Object>
+<Object class="com.sunopsis.dwg.dbobj.SnpMapping">
+	<Field name="IMapping" type="com.sunopsis.sql.DbInt"><![CDATA[5]]></Field>
+	<Field name="IFolder" type="com.sunopsis.sql.DbInt"><![CDATA[1]]></Field>
+	<Field name="Name" type="java.lang.String"><![CDATA[Load B]]></Field>
+	<Field name="GlobalId" type="java.lang.String"><![CDATA[gm-b]]></Field>
+</Object>
+</SunopsisExport>

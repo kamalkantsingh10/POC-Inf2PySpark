@@ -1,0 +1,74 @@
+## 1.2 output inspection 2026-11-26T16:05:28Z
+tests: 8 passed, 0 failed, 0 skipped
+### folder build/tmp/kbw13612458247706642994/out
+errors.csv
+manifest.csv
+schema.csv
+schema_tables.csv
+things.csv
+unparsed.csv
+--- manifest.csv
+"entry","name","value"
+"jar","","inf2py-infa"
+"version","","0.1.0"
+"timestamp","","2026-11-26T00:00:00Z"
+"estate","","est"
+"source_file","x.xml","abc"
+"table","errors","0"
+"table","schema","30"
+"table","schema_tables","6"
+"table","things","2"
+"table","unparsed","0"
+--- things.csv
+"row_id","name","parent_id"
+"est::thing::a","a",""
+"est::thing::b","b","est::thing::a"
+--- schema_tables.csv
+"table_name","layer","description","row_meaning","key_column","kinds"
+"errors","run","Everything that should have been captured and was not: a file that does not parse, an unresolved reference, a duplicate identifier (AD-6).","One problem found during the run.","",""
+"manifest","run","What this folder holds and how it was made: the jar, its version, the time, the estate, the source files and every table.","One fact about the folder: an entry kind, a name and a value.","",""
+"schema","run","One row per column of every table in this folder: what it means, whether it is the key, what it refers to.","One column of one table.","",""
+"schema_tables","run","One row per table in this folder: what it holds, what one row means, its key and its layer. Read this first.","One table of this folder.","table_name",""
+"things","infa","Things for a test.","One thing.","row_id","thing"
+"unparsed","run","Content present in the source files and not read, found by observation of every node (AD-6). Never merged with errors.","One kind of unread node at one place in one file, with how often it occurs.","",""
+--- schema.csv
+"table_name","column_name","position","meaning","is_key","ref_table","ref_column","note"
+"errors","kind","1","The kind of problem, such as bad_xml, unresolved_reference, duplicate_identifier or normalised_whitespace.","false","","",""
+"errors","file","2","The source file's path inside the estate, or empty.","false","","",""
+"errors","location","3","Where in the file: an element path, or a line number.","false","","",""
+"errors","object_id","4","The Row identifier of the object concerned, or empty.","false","","",""
+"errors","message","5","What went wrong, in plain words.","false","","",""
+"manifest","entry","1","What the row records: jar, version, timestamp, estate, arguments, source_file, source_version, source_created or table.","false","","",""
+"manifest","name","2","For source_file, source_version and source_created the file's path inside the estate; for table the table's name; otherwise empty.","false","","",""
+"manifest","value","3","The value: the jar's name, its version, the timestamp, the estate name, a file's SHA-256, a version string, or a table's row count.","false","","","The only table that holds a timestamp (AD-9)."
+"schema","table_name","1","The table the column belongs to.","false","schema_tables","table_name",""
+"schema","column_name","2","The column's name, as in the CSV header.","false","","",""
+"schema","position","3","The column's place in the header, from 1.","false","","",""
+"schema","meaning","4","What the column holds.","false","","",""
+"schema","is_key","5","true when the column holds the table's Row identifier.","false","","",""
+"schema","ref_table","6","The table whose column holds every non-empty value of this one, or empty.","false","","",""
+"schema","ref_column","7","The column in ref_table, or empty.","false","","",""
+"schema","note","8","What to know before joining or parsing this column, or empty.","false","","",""
+"schema_tables","table_name","1","The table's name; its file is <table_name>.csv.","true","","",""
+"schema_tables","layer","2","infa or odi for a tool's native tables, shared for the shared layer of AD-4, run for tables about the folder itself.","false","","",""
+"schema_tables","description","3","What the table holds.","false","","",""
+"schema_tables","row_meaning","4","What one row stands for.","false","","",""
+"schema_tables","key_column","5","The column holding the Row identifier, or empty when no single column identifies a row.","false","","",""
+"schema_tables","kinds","6","The kinds (AD-8) of the Row identifiers in the key column, separated by |.","false","","",""
+"things","row_id","1","The thing's Row identifier.","true","","",""
+"things","name","2","Its name.","false","","",""
+"things","parent_id","3","Its parent.","false","things","row_id",""
+"unparsed","file","1","The source file's path inside the estate.","false","","",""
+"unparsed","path","2","The element path, such as POWERMART/REPOSITORY/FOLDER/SOURCE; for an attribute ending @NAME; for ODI a class and field.","false","","",""
+"unparsed","node_type","3","element, attribute, text, comment, processing_instruction, class or field.","false","","",""
+"unparsed","count","4","How many such nodes were not read at this path in this file.","false","","",""
+"unparsed","example","5","The first value found, cut to 200 characters, or empty for an element.","false","","","A credential-like value is never shown here; see the withheld rule (AD-7)."
+### BOM check (first 3 bytes of things.csv)
+0000000   "   r   o
+### CRLF check
+build/tmp/kbw13612458247706642994/out/schema.csv:0
+build/tmp/kbw13612458247706642994/out/things.csv:0
+build/tmp/kbw13612458247706642994/out/unparsed.csv:0
+build/tmp/kbw13612458247706642994/out/schema_tables.csv:0
+build/tmp/kbw13612458247706642994/out/errors.csv:0
+build/tmp/kbw13612458247706642994/out/manifest.csv:0

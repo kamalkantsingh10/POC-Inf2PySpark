@@ -1,6 +1,0 @@
-"finding_id","check","file","row_id","message"
-"F0001","output_missing","parts/as-is/","","the step's document 'as-is' has no parts in parts/as-is/"
-"F0002","output_missing","parts/to-be/","","the step's document 'to-be' has no parts in parts/to-be/"
-"F0003","output_missing","data/as-is-not-described.csv","","the step's CSV data/as-is-not-described.csv does not exist"
-"F0004","output_missing","data/to-be.csv","","the step's CSV data/to-be.csv does not exist"
-"F0005","slice_missing","slice/5/","","the step's slice slice/5/ does not exist; cut it with slice --step 5"

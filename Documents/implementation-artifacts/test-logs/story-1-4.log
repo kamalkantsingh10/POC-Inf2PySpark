@@ -1,0 +1,35 @@
+## 1.4 edge cases 2026-11-26T16:13:29Z
+### DTD at an unreachable http address: no bad_xml for SHARED.xml (the parser never fetched it)
+extract infa-shortcut: read 1 files, skipped 0, 13 rows, 5 not-read rows, 4 errors -> /tmp/claude-1000/-home-kamal-office-work-POC-Inf2PySpark/1c5a860b-505f-4575-a823-905019c416d4/scratchpad/edge14/out-shortcut
+exit=3
+0
+"kind","file","location","object_id","message"
+"normalised_whitespace","SHARED.xml","line 11: DESCRIPTION","","a line break or tab inside this attribute value was turned into a space by the XML rules; the value in the Knowledge Base differs from the raw file"
+"unresolved_reference","","shortcuts","infa-shortcut::shortcut::HR_LOADS.Shortcut_to_GLOBAL_SRC","the object it points at, infa-shortcut::source::GLOBAL_DEFS.HR_ORA.PER_GRADES, is not in this estate (a GLOBAL shortcut: the object is in repository REP_GLOBAL)"
+"unresolved_reference","","shortcuts","infa-shortcut::shortcut::HR_LOADS.Shortcut_to_MISSING","the object it points at, infa-shortcut::target::SHARED_DEFS.NOT_EXPORTED, is not in this estate"
+"unresolved_reference","","shortcuts","infa-shortcut::shortcut::HR_LOADS.Shortcut_to_QUERY","a shortcut to an object of type QUERY is not resolved by this extractor"
+### empty estate
+extract empty-estate: read 0 files, skipped 0, 0 rows, 0 not-read rows, 0 errors -> /tmp/claude-1000/-home-kamal-office-work-POC-Inf2PySpark/1c5a860b-505f-4575-a823-905019c416d4/scratchpad/edge14/out-empty
+exit=0
+### ISO-8859-1 export with accented names
+extract latin-estate: read 1 files, skipped 0, 4 rows, 0 not-read rows, 0 errors -> /tmp/claude-1000/-home-kamal-office-work-POC-Inf2PySpark/1c5a860b-505f-4575-a823-905019c416d4/scratchpad/edge14/out-latin
+exit=0
+"row_id","parent_id","name","fieldnumber","datatype","precision","scale","nullab
+"latin-estate::target_field::F.DÉPENSES.MONTANT_é","latin-estate::target::F.D�
+### 18 MB export: SALES_DW folder content repeated 300 times under distinct folder names
+17674064 bytes
+extract big-estate: read 1 files, skipped 0, 13801 rows, 190 not-read rows, 0 errors -> /tmp/claude-1000/-home-kamal-office-work-POC-Inf2PySpark/1c5a860b-505f-4575-a823-905019c416d4/scratchpad/edge14/out-big
+	Command being timed: "java -jar build/inf2py-infa.jar extract /tmp/claude-1000/-home-kamal-office-work-POC-Inf2PySpark/1c5a860b-505f-4575-a823-905019c416d4/scratchpad/edge14/big-estate --out /tmp/claude-1000/-home-kamal-office-work-POC-Inf2PySpark/1c5a860b-505f-4575-a823-905019c416d4/scratchpad/edge14/out-big --timestamp T"
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:01.33
+	Maximum resident set size (kbytes): 582484
+latin-estate::target_field::F.DÉPENSES.MONTANT_é
+latin-estate::target::F.DÉPENSES
+PASS  InfaExtractTest.testBadFilesBecomeErrorsAndTheRunContinues
+PASS  InfaExtractTest.testCoverageAndRepositoryVersion
+PASS  InfaExtractTest.testNormalisedWhitespaceIsReported
+PASS  InfaExtractTest.testSampleEstateWritesTablesAndSummary
+PASS  InfaExtractTest.testShortcutsAreLinkedOrReported
+PASS  InfaExtractTest.testUnreadContentIsFoundByObservation
+PASS  InfaExtractTest.testUsageErrorsExitTwoAndWriteNothing
+
+tests: 7 passed, 0 failed, 0 skipped

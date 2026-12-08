@@ -7,7 +7,7 @@ created: 2026-11-26
 
 ## A. Test corpus
 
-The licensed samples are in the repository, one estate per folder: `estates/infa-sample/`, `estates/infa-sample-2/` and `estates/odi-sample/` (see `estates/README.md` for source, commit and licence of each). The unlicensed ones stay outside the repository in `~/etl-corpus/`, for wider tests only.
+The licensed samples are in the repository, one estate per folder: `knowledge/estates/infa/`, `knowledge/estates/infa/` and `knowledge/estates/odi/` (see `knowledge/estates/README.md` for source, commit and licence of each). The unlicensed ones stay outside the repository in `~/etl-corpus/`, for wider tests only.
 
 | Repository | Commit | Licence | Use |
 |---|---|---|---|

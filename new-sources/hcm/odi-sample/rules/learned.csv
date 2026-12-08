@@ -1,2 +1,0 @@
-"rule_id","group","precedence","match","target_table","target_column","filter","status","base_confidence","source","owner","verified"
-"H1:CUSTOMER.ACCOUNT_TAX_STATUS","H","0","r12_table=CUSTOMER;r12_column=ACCOUNT_TAX_STATUS","CUSTOMER","ACCOUNT_TAX_STATUS","","Direct","1.00","reviews/review-account-d-1.csv","HCM team","true"

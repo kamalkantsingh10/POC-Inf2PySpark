@@ -1,0 +1,18 @@
+## 2.5 2026-11-26T17:01:36Z
+PASS  ConfirmTest.testOdiRawCountsEqualReaderCounts
+PASS  ConfirmTest.testRawCountsEqualParserCountsAndEveryDifferenceIsZero
+PASS  ConfirmTest.testRerunIntoTheSameFolder
+PASS  ConfirmTest.testRerunsAreByteIdentical
+
+tests: 4 passed, 0 failed, 0 skipped
+### missing corpus: run with a home folder that has no etl-corpus
+wrote Documents/implementation-artifacts/kb-confirmation-odi.md (all differences explained)
+exit=0
+## Wider test corpus
+
+`~/etl-corpus/checkmate-odi` is not present on this machine: skipped (not a failure).
+### regenerate with the corpus present
+wrote Documents/implementation-artifacts/kb-confirmation-odi.md (all differences explained)
+1
+### kb/odi-sample
+extract odi-sample: read 27 files, skipped 1, 10051 rows, 28 not-read rows, 5 errors -> kb/odi-sample

@@ -1,3 +1,0 @@
-"r12_table","r12_column","seq","fusion_table","fusion_column","filter","status","confirmed_by","source"
-"ORDER_LINES","LINE_ID","1","ORDER_LINES","LINE_ID","","Direct","test","identity test mapping"
-"ORDER_LINES","PRODUCT_ID","1","ORDER_LINES","PRODUCT_ID","","Direct","test","identity test mapping"

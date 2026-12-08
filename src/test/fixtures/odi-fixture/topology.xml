@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<SunopsisExport>
+<!-- Test data: hand-made ODI 12c Smart Export for the tests. -->
+<Admin RepositoryVersion="05.02.02.07" OdiVersion="12.2.1" IsLegacyIdCompatible="false" IsExportWithParents="true" />
+<Encryption algorithm="AES" keyLength="128" exportKeyHash="" keyVect="SlJm1M6zmR/5jaVK4cawHA==" exportKeySalt="11b59a9b-0000" containsCipherText="true"/>
+<SmartExportList materializeShortcut="false" >
+   <Include><![CDATA[SnpMapping#1]]></Include>
+</SmartExportList>
+<Object class="com.sunopsis.dwg.dbobj.SnpTechno">
+	<Field name="ITechno" type="com.sunopsis.sql.DbInt"><![CDATA[1]]></Field>
+	<Field name="TechIntName" type="java.lang.String"><![CDATA[ORACLE]]></Field>
+	<Field name="TechnoName" type="java.lang.String"><![CDATA[Oracle]]></Field>
+</Object>
+<Object class="com.sunopsis.dwg.dbobj.SnpConnect">
+	<Field name="IConnect" type="com.sunopsis.sql.DbInt"><![CDATA[1]]></Field>
+	<Field name="ITechno" type="com.sunopsis.sql.DbInt"><![CDATA[1]]></Field>
+	<Field name="ConName" type="java.lang.String"><![CDATA[ORA_EDW]]></Field>
+	<Field name="UserName" type="java.lang.String"><![CDATA[edw_user]]></Field>
+	<Field name="Pass" type="java.lang.String"><![CDATA[hunter2]]></Field>
+	<Field name="JndiPwd" type="java.lang.String"><![CDATA[jndisecret]]></Field>
+	<Field name="ITxtJavaUrl" type="com.sunopsis.sql.DbInt"><![CDATA[7]]></Field>
+	<Field name="JavaDriver" type="java.lang.String"><![CDATA[oracle.jdbc.OracleDriver]]></Field>
+</Object>
+<Object class="com.sunopsis.dwg.dbobj.SnpMtxt">
+	<Field name="ITxt" type="com.sunopsis.sql.DbInt"><![CDATA[7]]></Field>
+	<Field name="Txt" type="java.lang.String"><![CDATA[jdbc:oracle:thin:@db:1521/orcl]]></Field>
+	<Field name="FullTxt" type="java.lang.String"><![CDATA[jdbc:oracle:thin:@db:1521/orcl]]></Field>
+	<Field name="Enc" type="java.lang.String">null</Field>
+</Object>
+<Object class="com.sunopsis.dwg.dbobj.SnpPschema">
+	<Field name="IPschema" type="com.sunopsis.sql.DbInt"><![CDATA[1]]></Field>
+	<Field name="IConnect" type="com.sunopsis.sql.DbInt"><![CDATA[1]]></Field>
+	<Field name="SchemaName" type="java.lang.String"><![CDATA[EDW]]></Field>
+	<Field name="CatalogName" type="java.lang.String">null</Field>
+</Object>
+<Object class="com.sunopsis.dwg.dbobj.SnpLschema">
+	<Field name="ILschema" type="com.sunopsis.sql.DbInt"><![CDATA[1]]></Field>
+	<Field name="ITechno" type="com.sunopsis.sql.DbInt"><![CDATA[1]]></Field>
+	<Field name="LschemaName" type="java.lang.String"><![CDATA[EDW_LS]]></Field>
+</Object>
+<Object class="com.sunopsis.dwg.dbobj.SnpContext">
+	<Field name="IContext" type="com.sunopsis.sql.DbInt"><![CDATA[1]]></Field>
+	<Field name="ContextCode" type="java.lang.String"><![CDATA[GLOBAL]]></Field>
+	<Field name="ContextName" type="java.lang.String"><![CDATA[Global]]></Field>
+	<Field name="ConfPassw" type="java.lang.String"><![CDATA[ctxsecret]]></Field>
+</Object>
+<Object class="com.sunopsis.dwg.dbobj.SnpPschemaCont">
+	<Field name="IContext" type="com.sunopsis.sql.DbInt"><![CDATA[1]]></Field>
+	<Field name="ILschema" type="com.sunopsis.sql.DbInt"><![CDATA[1]]></Field>
+	<Field name="IPschema" type="com.sunopsis.sql.DbInt"><![CDATA[1]]></Field>
+</Object>
+<Object class="com.sunopsis.dwg.dbobj.SnpZzUnknownClass">
+	<Field name="Whatever" type="java.lang.String"><![CDATA[x]]></Field>
+</Object>
+</SunopsisExport>

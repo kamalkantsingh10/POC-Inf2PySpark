@@ -1,0 +1,40 @@
+## 1.7 edge cases 2026-11-26T16:28:29Z
+### self-referencing variable port v_RUN = v_RUN + A (running total): must end, and reach S.A
+extract cycle-estate: read 1 files, skipped 0, 251 rows, 1 not-read rows, 2 errors -> /tmp/claude-1000/-home-kamal-office-work-POC-Inf2PySpark/1c5a860b-505f-4575-a823-905019c416d4/scratchpad/edge17/out-cycle
+exit=3
+1 F.m_L.EXP.o_RUN -> F.W_T.UNLOADED 'v_RUN'
+2 F.m_L.EXP.v_RUN -> F.m_L.EXP.o_RUN 'v_RUN + A'
+3 F.m_L.EXP.A -> F.m_L.EXP.v_RUN ''
+4 F.m_L.SQ_S.A -> F.m_L.EXP.A ''
+5 F.DB.S.A -> F.m_L.SQ_S.A ''
+### phase-1 folder SALES_DW: target columns with and without lineage
+18 target columns in SALES_DW
+  source column 16
+  value starts at port 5
+### Union with duplicate port names (FINANCE_DW): output ports traced to both input groups
+1 FINANCE_DW.m_GL_TOP_ACCOUNTS.UPD_MERGE.ACCOUNT_CODE -> FINANCE_DW.FACT_GL_TOP_ACCOUNTS.ACCOUNT_CODE
+7 FINANCE_DW.m_GL_TOP_ACCOUNTS.SQ_GL_NZ.ACCOUNT_CODE -> FINANCE_DW.m_GL_TOP_ACCOUNTS.UN_GL.ACCOUNT_CODE1
+8 FINANCE_DW.GL_ORA.GL_JOURNAL_NZ.ACCOUNT_CODE -> FINANCE_DW.m_GL_TOP_ACCOUNTS.SQ_GL_NZ.ACCOUNT_CODE
+2 FINANCE_DW.m_GL_TOP_ACCOUNTS.RNK_TOP5.ACCOUNT_CODE -> FINANCE_DW.m_GL_TOP_ACCOUNTS.UPD_MERGE.ACCOUNT_CODE
+3 FINANCE_DW.m_GL_TOP_ACCOUNTS.SRT_DISTINCT.ACCOUNT_CODE -> FINANCE_DW.m_GL_TOP_ACCOUNTS.RNK_TOP5.ACCOUNT_CODE
+4 FINANCE_DW.m_GL_TOP_ACCOUNTS.EXP_AUD.ACCOUNT_CODE -> FINANCE_DW.m_GL_TOP_ACCOUNTS.SRT_DISTINCT.ACCOUNT_CODE
+5 FINANCE_DW.m_GL_TOP_ACCOUNTS.UN_GL.ACCOUNT_CODE -> FINANCE_DW.m_GL_TOP_ACCOUNTS.EXP_AUD.ACCOUNT_CODE
+6 FINANCE_DW.m_GL_TOP_ACCOUNTS.UN_GL.ACCOUNT_CODE -> FINANCE_DW.m_GL_TOP_ACCOUNTS.UN_GL.ACCOUNT_CODE
+7 FINANCE_DW.m_GL_TOP_ACCOUNTS.SQ_GL_AU.ACCOUNT_CODE -> FINANCE_DW.m_GL_TOP_ACCOUNTS.UN_GL.ACCOUNT_CODE
+8 FINANCE_DW.GL_ORA.GL_JOURNAL_AU.ACCOUNT_CODE -> FINANCE_DW.m_GL_TOP_ACCOUNTS.SQ_GL_AU.ACCOUNT_CODE
+6 FINANCE_DW.m_GL_TOP_ACCOUNTS.UN_GL.ACCOUNT_CODE1 -> FINANCE_DW.m_GL_TOP_ACCOUNTS.UN_GL.ACCOUNT_CODE
+### 18 MB export with lineage
+extract big-estate: read 1 files, skipped 0, 312002 rows, 2 not-read rows, 900 errors -> /tmp/claude-1000/-home-kamal-office-work-POC-Inf2PySpark/1c5a860b-505f-4575-a823-905019c416d4/scratchpad/edge17/out-big
+	Command being timed: "java -jar build/inf2py-infa.jar extract /tmp/claude-1000/-home-kamal-office-work-POC-Inf2PySpark/1c5a860b-505f-4575-a823-905019c416d4/scratchpad/edge14/big-estate --out /tmp/claude-1000/-home-kamal-office-work-POC-Inf2PySpark/1c5a860b-505f-4575-a823-905019c416d4/scratchpad/edge17/out-big --timestamp T"
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:02.49
+	Maximum resident set size (kbytes): 1013372
+PASS  InfaSharedLayerTest.testDependenciesAndEntities
+PASS  InfaSharedLayerTest.testExpressionsVariablePortsAndLiterals
+PASS  InfaSharedLayerTest.testIntegrityOnEveryEstate
+PASS  InfaSharedLayerTest.testPassThroughToTheSourceColumn
+PASS  InfaSharedLayerTest.testRouterAndMapplet
+PASS  InfaSharedLayerTest.testSharedTablesHaveExactlyTheColumnsOfAd4
+PASS  InfaSharedLayerTest.testStopsAndBreaksAreReported
+PASS  InfaSharedLayerTest.testValuesThatStartWithoutASourceColumn
+
+tests: 8 passed, 0 failed, 0 skipped

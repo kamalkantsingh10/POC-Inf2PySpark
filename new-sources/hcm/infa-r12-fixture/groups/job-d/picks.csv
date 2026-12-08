@@ -1,4 +1,0 @@
-"source_column_id","seq","target_table","target_column","filter","status","confidence","reason","sources"
-"infa-r12-fixture::scol::HR_DW.APPS_ORA.PER_JOBS.EMP_RIGHTS_FLAG","1","PER_JOBS_F","EMPLOYEE_RIGHTS_FLAG","","Direct","0.85","Same meaning by description; the top candidate (test pick)","[kb:infa-r12-fixture::scol::HR_DW.APPS_ORA.PER_JOBS.EMP_RIGHTS_FLAG]"
-"infa-r12-fixture::scol::HR_DW.APPS_ORA.PER_GRADES.SEQUENCE","1","","","","No equivalent","0.00","No Fusion column holds a grade sequence among the candidates (test pick)","[kb:infa-r12-fixture::scol::HR_DW.APPS_ORA.PER_GRADES.SEQUENCE]"
-"infa-r12-fixture::scol::HR_DW.APPS_ORA.PER_JOBS.JOB_DEFINITION_ID","1","","","","No equivalent","0.00","A key flexfield combination id; see Q1 (test pick)","[kb:infa-r12-fixture::scol::HR_DW.APPS_ORA.PER_JOBS.JOB_DEFINITION_ID] [answer:picks#Q1]"

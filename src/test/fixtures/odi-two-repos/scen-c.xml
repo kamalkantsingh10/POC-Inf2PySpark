@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<SunopsisExport>
+<!-- Test data: hand-made ODI 12c exports from two repositories whose internal numbers clash (D110). -->
+<Admin RepositoryVersion="05.02.02.07" OdiVersion="12.2.1" IsLegacyIdCompatible="false" IsExportWithParents="true" />
+<Object class="com.sunopsis.dwg.dbobj.SnpScen">
+	<Field name="ScenNo" type="com.sunopsis.sql.DbInt"><![CDATA[3]]></Field>
+	<Field name="ScenName" type="java.lang.String"><![CDATA[LOAD_C]]></Field>
+	<Field name="ScenVersion" type="java.lang.String"><![CDATA[001]]></Field>
+	<Field name="IMapping" type="com.sunopsis.sql.DbInt"><![CDATA[5]]></Field>
+	<Field name="GlobalId" type="java.lang.String"><![CDATA[gs-c]]></Field>
+</Object>
+<Object class="com.sunopsis.dwg.dbobj.SnpFKXRef">
+	<Field name="RefKey" type="java.lang.String"><![CDATA[SNP_MAPPING.5]]></Field>
+	<Field name="RefObjGlobalId" type="java.lang.String"><![CDATA[gm-z]]></Field>
+	<Field name="RefObjFQName" type="java.lang.String"><![CDATA[HR.Jobs.Load Z]]></Field>
+	<Field name="RefObjFQType" type="java.lang.String"><![CDATA[SNP_PROJECT.SNP_FOLDER.SNP_MAPPING]]></Field>
+</Object>
+</SunopsisExport>

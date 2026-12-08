@@ -1,8 +1,0 @@
-"r12_table","r12_column","seq","fusion_table","fusion_column","filter","status","confirmed_by","source"
-"PER_JOBS","DATE_TO","1","PER_JOBS_F","EFFECTIVE_END_DATE","","Direct with filter","test","test"
-"PER_JOBS","ATTRIBUTE_CATEGORY","1","PER_JOBS_F","ATTRIBUTE_CATEGORY","","Direct","test","test"
-"PER_JOBS","LAST_UPDATE_DATE","1","","","","Out of scope","test","test"
-"PER_GRADES","DATE_FROM","1","PER_GRADES_F","EFFECTIVE_START_DATE","","Direct with filter","test","test"
-"PER_GRADES","DATE_TO","1","PER_GRADES_F","EFFECTIVE_END_DATE","","Direct with filter","test","test"
-"HR_ALL_POSITIONS_F","JOB_ID","1","HR_ALL_POSITIONS_F","JOB_ID","","Direct","test","test"
-"HR_ALL_POSITIONS_F","EFFECTIVE_END_DATE","1","HR_ALL_POSITIONS_F","EFFECTIVE_END_DATE","","Direct","test","test"

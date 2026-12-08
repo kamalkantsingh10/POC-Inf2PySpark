@@ -1,2 +1,0 @@
-"rule_id","group","precedence","match","target_table","target_column","filter","status","base_confidence","source","owner","verified"
-"E1","E","70","exists=yes","{same}","{same}","","Direct","1.00","identity test mapping","HCM team (test)","true"

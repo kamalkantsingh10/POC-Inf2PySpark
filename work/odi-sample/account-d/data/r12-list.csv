@@ -1,6 +1,0 @@
-"source_column_id","already_mapped"
-"odi-sample::scol::TRADE_DATA.CUSTOMER.ACCOUNT_ID","false"
-"odi-sample::scol::TRADE_DATA.CUSTOMER.ACCOUNT_NAME","false"
-"odi-sample::scol::TRADE_DATA.CUSTOMER.ACCOUNT_TAX_STATUS","false"
-"odi-sample::scol::TRADE_DATA.CUSTOMER.ACTION_TS","false"
-"odi-sample::scol::TRADE_DATA.CUSTOMER.ACTION_TYPE","false"

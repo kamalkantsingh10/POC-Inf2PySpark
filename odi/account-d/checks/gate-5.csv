@@ -1,0 +1,2 @@
+"finding_id","check","file","row_id","message"
+"F0001","previous_step","checks/gate-3.record.csv","","step 3: not gated: checks/gate-3.record.csv does not exist"

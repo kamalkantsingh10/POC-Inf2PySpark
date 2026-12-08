@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<SunopsisExport>
+<!-- Test data: hand-made ODI 12c Smart Export for the tests. -->
+<Admin RepositoryVersion="05.02.02.07" OdiVersion="12.2.1" IsLegacyIdCompatible="false" IsExportWithParents="true" />
+<Encryption algorithm="AES" keyLength="128" exportKeyHash="" keyVect="SlJm1M6zmR/5jaVK4cawHA==" exportKeySalt="11b59a9b-0000" containsCipherText="false"/>
+<SmartExportList materializeShortcut="false" >
+   <Include><![CDATA[SnpMapping#1]]></Include>
+</SmartExportList>
+<Object class="com.sunopsis.dwg.dbobj.SnpModFolder">
+	<Field name="IModFolder" type="com.sunopsis.sql.DbInt"><![CDATA[1]]></Field>
+	<Field name="ModFolderName" type="java.lang.String"><![CDATA[Warehouse]]></Field>
+	<Field name="ParIModFolder" type="java.lang.String">null</Field>
+</Object>
+<Object class="com.sunopsis.dwg.dbobj.SnpModel">
+	<Field name="IMod" type="com.sunopsis.sql.DbInt"><![CDATA[1]]></Field>
+	<Field name="IModFolder" type="com.sunopsis.sql.DbInt"><![CDATA[1]]></Field>
+	<Field name="CodMod" type="java.lang.String"><![CDATA[EDW]]></Field>
+	<Field name="ModName" type="java.lang.String"><![CDATA[EDW]]></Field>
+	<Field name="LschemaName" type="java.lang.String"><![CDATA[EDW_LS]]></Field>
+	<Field name="TechIntName" type="java.lang.String"><![CDATA[ORACLE]]></Field>
+</Object>
+<Object class="com.sunopsis.dwg.dbobj.SnpSubModel">
+	<Field name="ISmod" type="com.sunopsis.sql.DbInt"><![CDATA[1]]></Field>
+	<Field name="IMod" type="com.sunopsis.sql.DbInt"><![CDATA[1]]></Field>
+	<Field name="CodSmod" type="java.lang.String"><![CDATA[GLOBAL]]></Field>
+	<Field name="SmodName" type="java.lang.String"><![CDATA[Global]]></Field>
+</Object>
+<Object class="com.sunopsis.dwg.dbobj.SnpTable">
+	<Field name="ITable" type="com.sunopsis.sql.DbInt"><![CDATA[1]]></Field>
+	<Field name="IMod" type="com.sunopsis.sql.DbInt"><![CDATA[1]]></Field>
+	<Field name="ISubModel" type="com.sunopsis.sql.DbInt"><![CDATA[1]]></Field>
+	<Field name="TableName" type="java.lang.String"><![CDATA[W_JOB_D]]></Field>
+	<Field name="ResName" type="java.lang.String"><![CDATA[W_JOB_D]]></Field>
+	<Field name="TableType" type="java.lang.String"><![CDATA[T]]></Field>
+</Object>
+<Object class="com.sunopsis.dwg.dbobj.SnpCol">
+	<Field name="ICol" type="com.sunopsis.sql.DbInt"><![CDATA[1]]></Field>
+	<Field name="ITable" type="com.sunopsis.sql.DbInt"><![CDATA[1]]></Field>
+	<Field name="ColName" type="java.lang.String"><![CDATA[JOB_KEY]]></Field>
+	<Field name="SourceDt" type="java.lang.String"><![CDATA[NUMBER]]></Field>
+	<Field name="Pos" type="java.lang.String"><![CDATA[1]]></Field>
+	<Field name="ZzExtraField" type="java.lang.String"><![CDATA[surprise]]></Field>
+</Object>
+<Object class="com.sunopsis.dwg.dbobj.SnpCol">
+	<Field name="ICol" type="com.sunopsis.sql.DbInt"><![CDATA[2]]></Field>
+	<Field name="ITable" type="com.sunopsis.sql.DbInt"><![CDATA[1]]></Field>
+	<Field name="ColName" type="java.lang.String"><![CDATA[JOB_NAME]]></Field>
+	<Field name="SourceDt" type="java.lang.String"><![CDATA[VARCHAR2]]></Field>
+	<Field name="Pos" type="java.lang.String"><![CDATA[2]]></Field>
+	<Field name="ITxtColDesc" type="com.sunopsis.sql.DbInt"><![CDATA[5]]></Field>
+</Object>
+<Object class="com.sunopsis.dwg.dbobj.SnpTxtHeader">
+	<Field name="ITxt" type="com.sunopsis.sql.DbInt"><![CDATA[5]]></Field>
+	<Field name="Txt" type="java.lang.String"><![CDATA[The job name, as shown to users]]></Field>
+	<Field name="Enc" type="java.lang.String"><![CDATA[0]]></Field>
+</Object>
+<Object class="com.sunopsis.dwg.dbobj.SnpTable">
+	<Field name="ITable" type="com.sunopsis.sql.DbInt"><![CDATA[2]]></Field>
+	<Field name="IMod" type="com.sunopsis.sql.DbInt"><![CDATA[1]]></Field>
+	<Field name="ISubModel" type="com.sunopsis.sql.DbInt"><![CDATA[1]]></Field>
+	<Field name="TableName" type="java.lang.String"><![CDATA[PER_JOBS]]></Field>
+	<Field name="ResName" type="java.lang.String"><![CDATA[PER_JOBS]]></Field>
+	<Field name="TableType" type="java.lang.String"><![CDATA[T]]></Field>
+</Object>
+<Object class="com.sunopsis.dwg.dbobj.SnpCol">
+	<Field name="ICol" type="com.sunopsis.sql.DbInt"><![CDATA[3]]></Field>
+	<Field name="ITable" type="com.sunopsis.sql.DbInt"><![CDATA[2]]></Field>
+	<Field name="ColName" type="java.lang.String"><![CDATA[JOB_ID]]></Field>
+	<Field name="SourceDt" type="java.lang.String"><![CDATA[NUMBER]]></Field>
+	<Field name="Pos" type="java.lang.String"><![CDATA[1]]></Field>
+</Object>
+<Object class="com.sunopsis.dwg.dbobj.SnpCol">
+	<Field name="ICol" type="com.sunopsis.sql.DbInt"><![CDATA[4]]></Field>
+	<Field name="ITable" type="com.sunopsis.sql.DbInt"><![CDATA[2]]></Field>
+	<Field name="ColName" type="java.lang.String"><![CDATA[NAME]]></Field>
+	<Field name="SourceDt" type="java.lang.String"><![CDATA[VARCHAR2]]></Field>
+	<Field name="Pos" type="java.lang.String"><![CDATA[2]]></Field>
+</Object>
+<Object class="com.sunopsis.dwg.dbobj.SnpKey">
+	<Field name="IKey" type="com.sunopsis.sql.DbInt"><![CDATA[1]]></Field>
+	<Field name="ITable" type="com.sunopsis.sql.DbInt"><![CDATA[1]]></Field>
+	<Field name="KeyName" type="java.lang.String"><![CDATA[PK_W_JOB_D]]></Field>
+	<Field name="ConsType" type="java.lang.String"><![CDATA[PK]]></Field>
+</Object>
+<Object class="com.sunopsis.dwg.dbobj.SnpKeyCol">
+	<Field name="IKey" type="com.sunopsis.sql.DbInt"><![CDATA[1]]></Field>
+	<Field name="ICol" type="com.sunopsis.sql.DbInt"><![CDATA[1]]></Field>
+	<Field name="Pos" type="java.lang.String"><![CDATA[1]]></Field>
+</Object>
+<Object class="com.sunopsis.dwg.dbobj.SnpTxtHeader">
+	<Field name="ITxt" type="com.sunopsis.sql.DbInt"><![CDATA[6]]></Field>
+	<Field name="Txt" type="java.lang.String"><![CDATA[secret text]]></Field>
+	<Field name="Enc" type="java.lang.String"><![CDATA[1]]></Field>
+</Object>
+<Object class="com.sunopsis.dwg.dbobj.SnpTable">
+	<Field name="ITable" type="com.sunopsis.sql.DbInt"><![CDATA[3]]></Field>
+	<Field name="IMod" type="com.sunopsis.sql.DbInt"><![CDATA[1]]></Field>
+	<Field name="ISubModel" type="com.sunopsis.sql.DbInt"><![CDATA[1]]></Field>
+	<Field name="TableName" type="java.lang.String"><![CDATA[ENCRYPTED_DESC]]></Field>
+	<Field name="ITxtDesc" type="com.sunopsis.sql.DbInt"><![CDATA[6]]></Field>
+</Object>
+<Object class="com.sunopsis.dwg.dbobj.SnpTxtHeader">
+	<Field name="ITxt" type="com.sunopsis.sql.DbInt"><![CDATA[99]]></Field>
+	<Field name="Txt" type="java.lang.String"><![CDATA[nobody points at me]]></Field>
+	<Field name="Enc" type="java.lang.String"><![CDATA[0]]></Field>
+</Object>
+</SunopsisExport>

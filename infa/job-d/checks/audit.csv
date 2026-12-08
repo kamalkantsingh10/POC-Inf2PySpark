@@ -1,0 +1,5 @@
+"step","state","record_hash","findings","message"
+"1","passed","b2a4d5ac8b0f5faa5cf114090f44a651962387c090a321fe2f2447269e7e5850","0","record valid, every check passes"
+"2","passed","cbd04cbea7bf1ca032347a58ef594f7d02355b85de067dfc2b7ccdc9a5be9d6c","0","record valid, every check passes"
+"3","passed","7f0f84b25130faefa7b8fa05b362e53223877b8d499f33869cd195f7bc50eb35","0","record valid, every check passes"
+"5","not reached","","0","no record: the step has not passed its gate"

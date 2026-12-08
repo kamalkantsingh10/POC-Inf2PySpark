@@ -1,0 +1,74 @@
+## 2.1-2.3 2026-11-26T16:53:47Z
+### sample
+extract odi-sample: read 27 files, skipped 1, 8398 rows, 28 not-read rows, 0 errors -> /tmp/claude-1000/-home-kamal-office-work-POC-Inf2PySpark/1c5a860b-505f-4575-a823-905019c416d4/scratchpad/kbtry/odi-sample
+"object_type","table_name","found","written","merged","difference"
+"DwgExportSummary","manifest","27","27","0","0"
+"SnpCol","odi_columns","389","389","0","0"
+"SnpDeploySpec","odi_deploy_specs","17","17","0","0"
+"SnpExecUnit","odi_exec_units","34","34","0","0"
+"SnpExecUnitGrp","odi_exec_unit_groups","34","34","0","0"
+"SnpFKXRef","","3397","0","0","3397"
+"SnpFolder","odi_folders","21","2","19","0"
+"SnpKey","odi_keys","5","5","0","0"
+"SnpKeyCol","odi_key_columns","5","5","0","0"
+"SnpLineTrt","odi_tasks","2","2","0","0"
+"SnpLoadPlan","odi_load_plans","1","1","0","0"
+"SnpLpStep","odi_load_plan_steps","3","3","0","0"
+"SnpMapAttr","odi_attributes","576","576","0","0"
+"SnpMapComp","odi_components","66","66","0","0"
+"SnpMapConn","odi_connections","47","47","0","0"
+"SnpMapCp","odi_connector_points","137","137","0","0"
+"SnpMapExpr","odi_expressions","412","412","0","0"
+"SnpMapExprRef","odi_expression_refs","327","327","0","0"
+"SnpMapProp","odi_map_properties","778","778","0","0"
+"SnpMapRef","odi_map_references","910","910","0","0"
+"SnpMapping","odi_mappings","19","19","0","0"
+"SnpModFolder","odi_model_folders","5","2","3","0"
+"SnpModel","odi_models","5","5","0","0"
+"SnpOrigTxt","","1","0","0","1"
+"SnpPackage","odi_packages","1","1","0","0"
+"SnpPhyExpr","odi_physical_expressions","294","294","0","0"
+"SnpPhyNode","odi_physical_nodes","86","86","0","0"
+"SnpProject","odi_projects","21","1","20","0"
+"SnpReferencedObject","odi_referenced_objects","14","11","3","0"
+"SnpScenFolder","odi_scenario_folders","1","1","0","0"
+"SnpSubModel","odi_submodels","5","5","0","0"
+"SnpTable","odi_datastores","28","28","0","0"
+"SnpTrt","","1","1","0","0"
+"SnpTxtHeader","","2","2","0","0"
+### fixture
+extract odi-fixture: read 3 files, skipped 1, 158 rows, 6 not-read rows, 2 errors -> /tmp/claude-1000/-home-kamal-office-work-POC-Inf2PySpark/1c5a860b-505f-4575-a823-905019c416d4/scratchpad/kbtry/odi-fixture
+"kind","file","location","object_id","message"
+"bad_xml","broken.xml","line 3, column 1","","XML document structures must start and end within the same entity."
+"unresolved_reference","project.xml","SnpMapping #65","odi-fixture::odi_mapping::_unresolved.Orphan mapping","the parent of this SnpMapping object could not be found: its parent IFolder=77 (SnpFolder) is not in this estate"
+"file","path","node_type","count","example"
+"model.xml","SnpCol.ZzExtraField","field","1","surprise"
+"model.xml","SnpTxtHeader (no object points at it)","class","1",""
+"model.xml","SunopsisExport#comment","comment","1"," Test data: hand-made ODI 12c Smart Export for the tests. "
+"project.xml","SunopsisExport#comment","comment","1"," Test data: hand-made ODI 12c Smart Export for the tests. "
+"topology.xml","SnpZzUnknownClass","class","1",""
+"topology.xml","SunopsisExport#comment","comment","1"," Test data: hand-made ODI 12c Smart Export for the tests. "
+### wider corpus ~/etl-corpus/checkmate-odi (test only, not in the repository)
+extract checkmate-odi: read 197 files, skipped 78, 27191 rows, 190 not-read rows, 2889 errors -> /tmp/claude-1000/-home-kamal-office-work-POC-Inf2PySpark/1c5a860b-505f-4575-a823-905019c416d4/scratchpad/corpus/checkmate-odi-kb
+	Command being timed: "java -jar build/inf2py-odi.jar extract /home/kamal/etl-corpus/checkmate-odi --out /tmp/claude-1000/-home-kamal-office-work-POC-Inf2PySpark/1c5a860b-505f-4575-a823-905019c416d4/scratchpad/corpus/checkmate-odi-kb"
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:05.88
+	Maximum resident set size (kbytes): 2350148
+errors by kind: {'duplicate_identifier': 2872, 'unresolved_reference': 17}
+"object_type","table_name","found","written","merged","difference"
+"SnpConvDt","","43334","0","0","43334"
+"SnpFKXRef","","10429","0","0","10429"
+"SnpOrigTxt","","57","0","0","57"
+### unit tests
+PASS  OdiExtractTest.testCredentialsAndCipherTextAreWithheld
+PASS  OdiExtractTest.testErrorsExitCodeCoverageAndManifest
+PASS  OdiExtractTest.testEveryClassAndFieldIsCarriedOrListed
+PASS  OdiExtractTest.testExpressionsAreKeptExactly
+PASS  OdiExtractTest.testGlobalObjectsUseGlobalParent
+PASS  OdiExtractTest.testKnowledgeModulesProceduresAndTasks
+PASS  OdiExtractTest.testMappingTables
+PASS  OdiExtractTest.testPackagesScenariosAndLoadPlans
+PASS  OdiExtractTest.testRerunIsByteIdentical
+PASS  OdiExtractTest.testSampleWritesModelsDatastoresColumnsKeysAndSummary
+PASS  OdiExtractTest.testTopologyTables
+
+tests: 11 passed, 0 failed, 0 skipped

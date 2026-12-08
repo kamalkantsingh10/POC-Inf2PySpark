@@ -7,7 +7,7 @@ inputDocuments:
   - Documents/planning-artifacts/architecture/architecture-POC-Inf2PySpark-2026-11-26/ARCHITECTURE-SPINE.md
   - Documents/planning-artifacts/migration-plan.md
   - docs/reference/r12-to-fusion-mapping-agent.md
-  - estates/README.md
+  - knowledge/estates/README.md
 ---
 
 # POC-Inf2PySpark - Epic Breakdown
@@ -37,10 +37,10 @@ FR-12: The jar writes an estate inventory (entities, the mappings and workflows 
 FR-13: Mary writes the handout (each target column's source and logic, cited) and the R12 list (only columns actually read, marking those already mapped).
 FR-14: The group owner confirms, corrects or marks open each handout line; corrections are kept as answers.
 FR-15: The jar runs triage and the rule catalogue (versioned CSV, rule groups H T X C S R E F, guards G1 to G5, owner/source/verified, re-run on rule change, H1 reuse, lookup translation X4/R8, surrogate keys E3).
-FR-16: For unmatched columns the jar ranks Fusion candidates; Mary picks only among them or answers "no equivalent", with confidence, reason and sources; the jar checks each pick exists and types are compatible.
-FR-17: A multi-signal confidence with a threshold set from the golden set routes rows to a review CSV; the HCM team acts on them and spot-checks a sample; the jar validates returned reviews; grain changes are recorded and always reviewed; the gate fails on missing rows and G5; step 4 is done on HCM team confirmation.
+FR-16: Mary records a join path per R12 table (always reviewed); for unmatched columns the jar ranks Fusion candidates, helped by accepted reference facts (word-for-word quotes the jar checks); Mary picks only among them or answers "no equivalent", with confidence, reason and sources; the jar checks each pick exists and types are compatible.
+FR-17: A multi-signal confidence with a threshold set from the golden set routes rows to a review CSV; the HCM team acts on them and spot-checks a sample; the jar validates returned reviews; grain changes are recorded and always reviewed; the gate fails on missing join paths, missing rows, unmapped enabled flexfield columns and G5; step 4 is done on HCM team confirmation.
 FR-18: One master mapping sheet per estate, adding columns per stage, identity columns naming the group and mappings, the note's statuses.
-FR-19: Winston writes the as-is: every target column, filter, join, lookup, expression, update path, and how the workflows run the mappings; always covers incremental loads, orchestration, parameters, keys and sequences, SCD, logging and rejects, reruns; cited; complete; unconvertible logic becomes an open question asking for it.
+FR-19: Winston writes the as-is (it may start once gate 3 passes, while step 4 runs): every target column, filter, join, lookup, expression, update path, and how the workflows run the mappings; always covers incremental loads, orchestration, parameters, keys and sequences, SCD, logging and rejects, reruns; cited; complete; unconvertible logic becomes an open question asking for it.
 FR-20: Winston writes the to-be against the Fusion tables and columns of the confirmed mapping; every target column has a rule or a constant; each rule shows the expression it replaces.
 FR-21: Winston writes the design: programs, mappings covered, load patterns, run order, code shape; settles every item of the design checklist or marks it not applicable; like for like; gate fails when a mapping belongs to no program or a target to two.
 FR-22: John writes user stories with acceptance criteria and a test plan derived from the as-is: a case for every filter, branch, lookup miss and update path.
@@ -73,21 +73,21 @@ From the Architecture Spine:
 - One CSV writer, manifest with jar version and `--timestamp`, schema files generated from table definitions (AD-9, AD-10).
 - Kind registry, parent chains, `_global`, `name@version`, escaping, exact case, files named by number (AD-8).
 - Fixed shared layer: `objects`, `dependencies`, `entities`, `target_columns`, `source_columns`, `column_lineage` (AD-4); estates independent (AD-5).
-- Slices per step under `work/<estate>/<group>/slice/<step>/` with `group_members.csv`, `units.csv`, packets of at most 100,000 characters split along structure with summaries of the other parts, `progress.csv` (AD-11).
+- Slices per step under `<tool>/<group>/slice/<step>/` with `group_members.csv`, `units.csv`, packets of at most 100,000 characters split along structure with summaries of the other parts, `progress.csv` (AD-11).
 - `find` in every jar: one filter, at most 50 rows, citation column, `more: <n>` (AD-12).
-- Four citation forms, including `[answer:<output>#Q<n>]` (AD-13).
+- Five citation forms, including `[answer:<output>#Q<n>]` and `[ref:<fact_id>]` (AD-13).
 - Gate records with SHA-256 fingerprints over a fixed scope; `gate --check`; step tokens `1 2 3 4 5 6-design 6-stories 6a 7-<story>` (AD-14, AD-15).
 - CSV companions for everything a gate counts; design checklist items fixed (AD-16).
-- HCM files and writers, with `hcm-import-fusion`, `hcm-calibrate`, `hcm-match`, `hcm-candidates`, `hcm-merge` (AD-17).
+- HCM files and writers: inputs handed over by people in `knowledge/estates/hcm/` (queries and templates in `knowledge/estates/hcm/queries/`, Oracle documents in `knowledge/estates/hcm/ref/`), jar and agent output in `hcm/master/`, with `hcm-import-fusion`, `hcm-calibrate`, `hcm-match`, `hcm-candidates`, `hcm-merge` (AD-17).
 - Agent workflows authored in `skills/`, copied to `.agents/skills/` with a copy test, menus by `prompt` items in `_bmad/custom/`, no Python (AD-18).
 - Our own `migration-review` and `migration-readiness` agent workflows; parts joined by `assemble-doc`, which writes the status line from the review file (AD-19).
 - Generated code as `.py` text with `# [kb:…]` markers and one `ledger-<story id>.csv` per story, checked as text (AD-20).
 - Command contract and exit codes 0 / 2 / 3 (AD-21).
-- Version control: `kb/` and `slice/` folders git-ignored; everything else kept.
+- Version control: `knowledge/kb/` and `slice/` folders git-ignored; everything else kept.
 
-Test data (addendum A and D, `estates/README.md`):
+Test data (addendum A and D, `knowledge/estates/README.md`):
 
-- Informatica estates `estates/infa-sample` (phase-1 group `wf_NIGHTLY_SALES`) and `estates/infa-sample-2`; ODI estate `estates/odi-sample` (phase-1 group: one dimension with its load plan).
+- Informatica estates `knowledge/estates/infa` (phase-1 group `wf_NIGHTLY_SALES`) and `knowledge/estates/infa`; ODI estate `knowledge/estates/odi` (phase-1 group: one dimension with its load plan).
 - Step 4 fixture, marked as test data: hand-written R12 side (job and grade tables) with a small mapping that reads it, Fusion side from saved public Tables and Views pages, hand-written rules and golden mappings.
 
 ### UX Design Requirements
@@ -139,11 +139,11 @@ Mary proposes groups from the estate inventory, the Operator picks one, Mary wri
 **FRs covered:** FR-9, FR-10, FR-11, FR-12, FR-13, FR-14, FR-24, FR-25
 
 ### Epic 4: The group's R12 columns are mapped to Fusion HCM and confirmed
-The HCM step on the hand-made R12 fixture: Fusion import, rules, candidates, Mary's picks, threshold from the golden set, review pack, the HCM team's reviews merged into the mapping sheet, gate 4.
+The HCM step on the hand-made R12 fixture: Fusion import, rules (with the HDL mapping and both sides' flexfields), join paths, candidates, Mary's picks, reference facts, threshold from the golden set, review pack, the HCM team's reviews merged into the mapping sheet, gate 4.
 **FRs covered:** FR-15, FR-16, FR-17, FR-18
 
 ### Epic 5: A developer can understand the group without opening Informatica or ODI
-Winston's as-is and to-be, written against the Fusion tables and columns of the confirmed mapping, gated and reviewed.
+Winston's as-is (started while step 4 runs) and to-be, written against the Fusion tables and columns of the confirmed mapping, gated and reviewed.
 **FRs covered:** FR-19, FR-20
 
 ### Epic 6: The group is designed, planned and ready to build
@@ -156,7 +156,7 @@ Amelia implements story by story with the column ledger and gate 7; phase 1 ends
 
 ## Epic 1: An Informatica estate becomes a Knowledge Base you can trust
 
-The Operator runs the infa jar on a full PowerCenter export and gets native tables, the shared layer, schema files, errors, not-read and coverage reports, with credentials withheld, and can look rows up with `find`. Includes the build foundation for all three jars. Test estates: `estates/infa-sample`, `estates/infa-sample-2`.
+The Operator runs the infa jar on a full PowerCenter export and gets native tables, the shared layer, schema files, errors, not-read and coverage reports, with credentials withheld, and can look rows up with `find`. Includes the build foundation for all three jars. Test estates: `knowledge/estates/infa`, `knowledge/estates/infa`.
 
 ### Story 1.1: Build three jars from one source tree
 
@@ -235,9 +235,9 @@ So that I know how far the Knowledge Base can be trusted before anyone uses it.
 
 **Acceptance Criteria:**
 
-**Given** `estates/infa-sample`
-**When** I run `java -jar build/inf2py-infa.jar extract estates/infa-sample`
-**Then** it writes `kb/infa-sample/` with repository, folder, source, source field, target and target field tables, and prints counts read, skipped, not-read rows, errors and the output folder
+**Given** `knowledge/estates/infa`
+**When** I run `java -jar build/inf2py-infa.jar extract knowledge/estates/infa`
+**Then** it writes `knowledge/kb/infa/` with repository, folder, source, source field, target and target field tables, and prints counts read, skipped, not-read rows, errors and the output folder
 
 **Given** any XML file read
 **When** extraction finishes
@@ -284,7 +284,7 @@ So that the run order, restart behaviour and parameter values are in the Knowled
 
 **Acceptance Criteria:**
 
-**Given** workflows and sessions in the export, and `.prm` files in `estates/<estate>/parameters/`
+**Given** workflows and sessions in the export, and `.prm` files in `knowledge/estates/<tool>/parameters/`
 **When** `extract` runs
 **Then** it writes tables for sessions and their overrides (source filters, SQL overrides, connections), workflows, worklets, tasks, links with their conditions, and parameters and variables with their values from the `.prm` files, each value kept exactly
 
@@ -343,7 +343,7 @@ So that I can confirm the extractor before any agent relies on it.
 
 **Acceptance Criteria:**
 
-**Given** `estates/infa-sample` and `estates/infa-sample-2`
+**Given** `knowledge/estates/infa` and `knowledge/estates/infa`
 **When** `./build.sh confirm-infa` runs extract on both
 **Then** it writes `Documents/implementation-artifacts/kb-confirmation-infa.md`: per estate and object type, the count in the source and the count in the Knowledge Base, every difference with its explanation (an `unparsed.csv` row, or an error), and the errors and not-read rows found
 **And** every difference is explained or fixed
@@ -358,7 +358,7 @@ So that I can confirm the extractor before any agent relies on it.
 
 ## Epic 2: An ODI estate becomes a Knowledge Base you can trust
 
-The same for a full ODI 12c export, with the same shared layer, so every later step works for both tools. The ODI format has no public schema, so the not-read list is the proof of coverage. Test estate: `estates/odi-sample`; wider check, when present: `~/etl-corpus/checkmate-odi` (no licence, never copied into the repository).
+The same for a full ODI 12c export, with the same shared layer, so every later step works for both tools. The ODI format has no public schema, so the not-read list is the proof of coverage. Test estate: `knowledge/estates/odi`; wider check, when present: `~/etl-corpus/checkmate-odi` (no licence, never copied into the repository).
 
 ### Story 2.1: Read an ODI export, its models and topology, and list what was not read
 
@@ -370,9 +370,9 @@ So that I can trust a reader built without a published schema.
 
 **Acceptance Criteria:**
 
-**Given** `estates/odi-sample`
-**When** I run `java -jar build/inf2py-odi.jar extract estates/odi-sample`
-**Then** it reads the `SunopsisExport` files through the recording wrapper and writes `kb/odi-sample/` with models, datastores, columns, keys, and the topology (data servers, logical schemas, contexts), and prints counts read, skipped, not-read rows, errors and the output folder
+**Given** `knowledge/estates/odi`
+**When** I run `java -jar build/inf2py-odi.jar extract knowledge/estates/odi`
+**Then** it reads the `SunopsisExport` files through the recording wrapper and writes `knowledge/kb/odi/` with models, datastores, columns, keys, and the topology (data servers, logical schemas, contexts), and prints counts read, skipped, not-read rows, errors and the output folder
 
 **Given** any `Object class` or `Field name` in the export
 **When** extraction finishes
@@ -457,7 +457,7 @@ So that I can confirm the reverse-engineered reader before any agent relies on i
 
 **Acceptance Criteria:**
 
-**Given** `estates/odi-sample`, and `~/etl-corpus/checkmate-odi` when it is present
+**Given** `knowledge/estates/odi`, and `~/etl-corpus/checkmate-odi` when it is present
 **When** `./build.sh confirm-odi` runs extract on them
 **Then** it writes `Documents/implementation-artifacts/kb-confirmation-odi.md`: per estate and object class, source and Knowledge Base counts, every difference with its explanation, every not-read class and field with its count, and the errors
 **And** a missing `~/etl-corpus` is reported as skipped, not as a failure
@@ -472,7 +472,7 @@ So that I can confirm the reverse-engineered reader before any agent relies on i
 
 ## Epic 3: Pick a group and get a confirmed handout
 
-Mary proposes groups from the estate inventory, the Operator picks one, Mary writes the handout and the R12 list, and the group owner confirms it: the first result (PRD SM-1). The epic also brings in what every later agent step needs. First group: `wf_NIGHTLY_SALES` in `estates/infa-sample`. (On the samples the sources are not R12 tables; the R12 list is the list of source columns the group reads, under the same name and format.)
+Mary proposes groups from the estate inventory, the Operator picks one, Mary writes the handout and the R12 list, and the group owner confirms it: the first result (PRD SM-1). The epic also brings in what every later agent step needs. First group: `wf_NIGHTLY_SALES` in `knowledge/estates/infa`. (On the samples the sources are not R12 tables; the R12 list is the list of source columns the group reads, under the same name and format.)
 
 ### Story 3.1: Slice a group for a step
 
@@ -484,9 +484,9 @@ So that I work on one group and never on the whole estate.
 
 **Acceptance Criteria:**
 
-**Given** a Knowledge Base and `work/<estate>/<group>/group.csv` listing chosen mappings
-**When** I run `slice <kb-folder> --step <step> --group work/<estate>/<group>`
-**Then** it writes `work/<estate>/<group>/slice/<step>/` with the Knowledge Base's file names and columns and only the group's rows, including the shared-layer rows and `group_members.csv` (`row_id, object_id, reason`: chosen, or the dependency that pulled it in)
+**Given** a Knowledge Base and `<tool>/<group>/group.csv` listing chosen mappings
+**When** I run `slice <kb-folder> --step <step> --group <tool>/<group>`
+**Then** it writes `<tool>/<group>/slice/<step>/` with the Knowledge Base's file names and columns and only the group's rows, including the shared-layer rows and `group_members.csv` (`row_id, object_id, reason`: chosen, or the dependency that pulled it in)
 **And** the slice has its own `manifest.csv` (recording the arguments), schema files listing exactly its tables, and `errors.csv` and `unparsed.csv` limited to its rows
 
 **Given** an R12 list or a list of named rows instead of a group
@@ -535,7 +535,7 @@ So that a long document never has to sit in my context, and a user's answer is n
 **Acceptance Criteria:**
 
 **Given** `<output>.parts/<nnn>.md` files
-**When** I run `assemble-doc work/<estate>/<group>/<output>.md`
+**When** I run `assemble-doc <tool>/<group>/<output>.md`
 **Then** it joins the parts in file-name order into `<output>.md`, the same bytes on every operating system, with the first line `Status: draft, not reviewed` (Story 3.6 adds the reviewed status)
 
 **Given** the document has an `## Open questions` section
@@ -554,7 +554,7 @@ So that no step starts on input that never passed, changed since, or has an open
 **Acceptance Criteria:**
 
 **Given** a step token from AD-15 (`1 2 3 4 5 6-design 6-stories 6a 7-<story>`)
-**When** I run `java -jar build/inf2py-common.jar gate <step> work/<estate>/<group>`
+**When** I run `java -jar build/inf2py-common.jar gate <step> <tool>/<group>`
 **Then** it checks every citation in the step's outputs: `[kb:]` against the slice's `objects`, `[supplied:]` against `supplied/`, `[answer:<output>#Q<n>]` against that output's answers file
 **And** it fails while any open question in scope has no answer, or an answered question is neither cited nor listed under `No change:`; it then runs the step's own checks (added by the story that builds the step) and writes `gate-<step>.csv` (`finding_id, check, file, row_id, message`)
 
@@ -564,7 +564,7 @@ So that no step starts on input that never passed, changed since, or has an open
 **And** assembled `<output>.md` files, `<output>.review.csv`, `progress.csv` and the gate's own files are never in scope, and gating unchanged files again on another day gives the same record hash
 
 **Given** a record
-**When** I run `gate --check <step> work/<estate>/<group>`
+**When** I run `gate --check <step> <tool>/<group>`
 **Then** it recomputes the fingerprints and exits `0` only if the record exists and nothing changed; otherwise it names the changed or missing files and exits `3`
 **And** a test changes one file in scope and one file out of scope and checks that only the first is detected
 
@@ -611,10 +611,12 @@ So that nothing an AI wrote is treated as ready before it has been checked.
 **Then** the first line is `Status: reviewed <yyyy-mm-dd>`; if the hash differs, it is `Status: draft, not reviewed`
 
 **Given** a group folder
-**When** I run `java -jar build/inf2py-common.jar audit work/<estate>/<group>`
+**When** I run `java -jar build/inf2py-common.jar audit <tool>/<group>`
 **Then** it recomputes every gate record without rewriting any, runs each recorded gate's checks without writing gate files, and writes only `audit.csv` with each step's state (passed, changed since, failed, not reached)
 
 ### Story 3.7: Step 1: propose groups and choose one
+
+*Changed 2026-12-08 (build decision D130): Mary no longer proposes groups or an order; the Operator names the mappings and Mary records them. The first acceptance criterion below is the story as first built.*
 
 **Implements:** FR-12
 
@@ -627,7 +629,7 @@ So that I can choose the first group knowing its size and what it depends on.
 **Given** a Knowledge Base
 **When** I choose "Pick a group" on Mary's menu
 **Then** Mary lists the entities from `entities` (via `find`), proposes groups with their mappings, workflows and complexity counts, and an order (small first, dimensions before the facts that carry their keys), each citing its rows
-**And** after the Operator chooses, Mary writes `work/<estate>/<group>/group.csv` and runs `slice --step 1`
+**And** after the Operator chooses, Mary writes `<tool>/<group>/group.csv` and runs `slice --step 1`
 
 **Given** gate `1`
 **When** it runs
@@ -675,7 +677,7 @@ So that later steps build only on a handout someone who knows the workflows has 
 
 ## Epic 4: The group's R12 columns are mapped to Fusion HCM and confirmed
 
-Step 4, following the R12 to Fusion HCM note (sections 3, 6 to 9 and 14) and AD-17: rules first, the agent picks only among real candidates, the jar checks every name, and the HCM team decides what is routed to it. Built and tested on a hand-made fixture until real inputs arrive.
+Step 4, following the R12 to Fusion HCM note (sections 3, 6 to 9 and 14) and AD-17: rules first, the agent picks only among real candidates, the jar checks every name, and the HCM team decides what is routed to it. Inputs handed over by people are in `knowledge/estates/hcm/`, produced with the queries and templates in `knowledge/estates/hcm/queries/`; everything the jars and Mary write is in `hcm/master/`. Informatica and ODI estates never share HCM files. Built and tested on a hand-made fixture until real inputs arrive.
 
 ### Story 4.1: Build the step-4 test fixture
 
@@ -689,37 +691,41 @@ So that every part of the HCM step can be built and tested before real inputs ex
 
 **Given** the fixture plan of PRD addendum D
 **When** the fixture is built
-**Then** `estates/infa-r12-fixture/` holds a small hand-written PowerCenter export with one mapping reading `PER_JOBS` and `PER_GRADES` (including flexfield columns, a lookup column and surrogate keys) into a job dimension, and `new-sources/hcm/infa-r12-fixture/` holds R12 column descriptions, a hand-written subset of the Fusion columns of `PER_JOBS_F`, `PER_JOBS_F_TL`, `PER_GRADES_F`, `PER_GRADES_F_TL`, R12 inputs in the formats of AD-17 (`inputs/r12/columns.csv`, `flexfields.csv`, `lookups.csv`), seed rules from the note's catalogue, about 20 golden mappings, and a `settings.csv` with test values for the weights, G3 threshold and spot-check rate
-**And** every fixture file says it is test data in its first line or a `README.md` beside it, and covers at least: an exact match, a table rename, a `_TL` name rule, effective dates, a surrogate key, a flexfield segment, a lookup needing translation, a split, a grain change and a "no equivalent"
+**Then** `knowledge/estates/infa/` holds a small hand-written PowerCenter export with one mapping reading `PER_JOBS` and `PER_GRADES` (including flexfield columns, a lookup column and surrogate keys) into a job dimension, and `knowledge/estates/hcm/` holds, in the formats of AD-17: R12 inputs (`r12/columns.csv`, `flexfields.csv`, `lookups.csv`, `lookup-values.csv`), a hand-written subset of the Fusion columns of `PER_JOBS_F`, `PER_JOBS_F_TL`, `PER_GRADES_F`, `PER_GRADES_F_TL` as `fusion/columns-export.csv`, `fusion/release.txt`, `fusion/flexfields.csv`, `fusion/lookup-values.csv`, a few `hdl/mapping.csv` rows, a `rules/lookup-map.csv`, a `history.csv` row for each date-effective table, seed rules from the note's catalogue, about 20 golden mappings, and a `settings.csv` with test values for every setting of AD-17
+**And** `knowledge/estates/hcm/ref/` holds one short hand-written test document (not Oracle content) with its `documents.csv` row, so reference facts can be tested
+**And** every fixture file says it is test data in its first line or a `README.md` beside it, and covers at least: an exact match, a table rename, a `_TL` name rule, effective dates, a surrogate key, a flexfield segment, a lookup needing translation, a lookup covered by the code map, an HDL mapping decision, a two-table join path, a split, a grain change and a "no equivalent"
 
 **Given** the public phase-1 groups (`wf_NIGHTLY_SALES` in `infa-sample`, the ODI dimension in `odi-sample`), whose sources are not R12 tables
 **When** their step-4 inputs are written
-**Then** `new-sources/hcm/infa-sample/` and `new-sources/hcm/odi-sample/` hold a hand-written test mapping, marked as test data: `inputs/r12/columns.csv` and `inputs/fusion/columns.csv` both list the group's own source columns, one exact-match rule maps each source column to itself, and `golden/golden.csv` and `settings.csv` hold test values so `hcm-calibrate` and `hcm-merge` run
+**Then** `knowledge/estates/hcm/` and `knowledge/estates/hcm/` hold a hand-written test mapping, marked as test data: `r12/columns.csv` and `fusion/columns-export.csv` both list the group's own source columns, one exact-match rule maps each source column to itself, each source table has a one-table join path to itself, and `golden/golden.csv` and `settings.csv` hold test values so `hcm-calibrate` and `hcm-merge` run
 **And** these groups go through the same `hcm-*` commands and gate `4` as any other group, with nothing special-cased, so they can continue to steps 5 to 7
 **And** the R12 fixture group stops at step 4: it tests the HCM step only
 
 **Given** pages of Oracle's Tables and Views for HCM saved by a person
-**When** they are placed in `new-sources/hcm/<estate>/inputs/fusion-pages/`
-**Then** that folder is git-ignored, so Oracle content is never committed
+**When** they are placed in `knowledge/estates/hcm/fusion-pages/`, or Oracle documents in `knowledge/estates/hcm/ref/`
+**Then** those folders are git-ignored (except the README of `ref/`), so Oracle content is never committed
 
-### Story 4.2: Import the Fusion tables and columns from saved pages
+### Story 4.2: Import the Fusion tables and columns
+
+*Epic 4 as built was replaced on 2026-12-08 by build decision D135: step 4 is a checklist Mary follows, with two checks kept in the tool. The commands `hcm-match`, `hcm-candidates`, `hcm-calibrate` and `hcm-merge` and the reference facts (Story 4.7) are removed; `hcm-import-fusion` stays. The stories below are as first written; the build report has the change.*
 
 **Implements:** FR-16
 
 As Mary choosing a Fusion column,
-I want the jar to turn saved Tables and Views pages into one column list,
+I want the jar to turn the offline copy of Tables and Views, the column list exported from Fusion, or both, into one column list,
 So that candidates come only from Fusion columns that really exist, without the jar ever touching the network.
 
 **Acceptance Criteria:**
 
-**Given** saved HTML pages in `inputs/fusion-pages/`
-**When** I run `hcm-import-fusion new-sources/hcm/<estate>`
-**Then** it writes `inputs/fusion/columns.csv` (`table, column, data_type, length, not_null, comments, flexfield, release, page`) from each page's columns table, skipping audit tables whose name ends in `_`
+**Given** HTML pages in `knowledge/estates/hcm/fusion-pages/` (option A), `knowledge/estates/hcm/fusion/columns-export.csv` (option B), or both
+**When** I run `hcm-import-fusion`
+**Then** it writes `knowledge/kb/hcm/fusion/columns.csv` (`table, column, data_type, length, not_null, comments, flexfield, release, page`) from each page's columns table and each export row, skipping audit tables whose name ends in `_`, with `release` from `fusion/release.txt`
+**And** when both are given, a column present in only one of them is kept and listed in `errors.csv` as a difference, and a description is taken from the pages when the export has none
 **And** a page it cannot read becomes an `errors.csv` row and the run continues
 
-**Given** the fixture's hand-written column subset
+**Given** the fixture's hand-written column subset as `fusion/columns-export.csv`
 **When** no pages are present
-**Then** `inputs/fusion/columns.csv` from the fixture is used as given
+**Then** `columns.csv` holds exactly the export's columns
 
 ### Story 4.3: Match R12 columns by triage and rules
 
@@ -731,21 +737,22 @@ So that most columns are settled by rules we can read and correct, and only the 
 
 **Acceptance Criteria:**
 
-**Given** a group's `r12-list.csv`, the R12 inputs and `rules/rules.csv` (`rule_id, group, precedence, match, target_table, target_column, filter, status, base_confidence, source, owner, verified`, with `match` as `key=value` pairs joined by `;`)
-**When** I run `hcm-match new-sources/hcm/<estate> --group work/<estate>/<group>`
-**Then** it writes `groups/<group>/matches.csv`: per column, the first rule that fired in precedence order (H, T, X, C, S, R, E, F), its target, filter, status and base confidence, or "no rule fired"
+**Given** a group's `r12-list.csv`, the R12 and Fusion inputs, `hdl/mapping.csv` when given, and `rules/rules.csv` (`rule_id, group, precedence, match, target_table, target_column, filter, status, base_confidence, source, owner, verified`, with `match` as `key=value` pairs joined by `;`)
+**When** I run `hcm-match --group hcm/<group>`
+**Then** it writes `hcm/<group>/matches.csv`: per column, the first rule that fired in precedence order (H1, H2 from the HDL mapping, then T, X, C, S, R, E, F), its target, filter, status and base confidence, or "no rule fired"
 **And** every run re-runs every row, so a rule change re-matches what it touches, and a human decision (H1, from `rules/learned.csv` and golden) is never overridden
 
 **Given** the guard rules
 **When** a match is made
-**Then** G1 (target exists in `inputs/fusion/columns.csv`), G2 (types compatible), G3 (description similarity), G4 (unverified rule) and G5 (two R12 columns onto one target) adjust or route the row as in the note
-**And** a column with a lookup type carries "lookup translation required" (X4, R8), a surrogate key is marked as a key whose values differ in Fusion (E3), and a split or grain change records its join and filter and is always routed to review
+**Then** G1 (target exists in `fusion/columns.csv`), G2 (types compatible), G3 (description similarity), G4 (unverified rule) and G5 (two R12 columns onto one target) adjust or route the row as in the note
+**And** F rules match an R12 flexfield segment (`r12/flexfields.csv`) to the Fusion segment and column that holds it (`fusion/flexfields.csv`); an H2 row is unverified until the HCM team accepts it
+**And** a column with a lookup type carries "lookup translation available" when `rules/lookup-map.csv` covers all its codes and "lookup translation required" otherwise (X4, R8), a surrogate key is marked as a key whose values differ in Fusion (E3), and a split or grain change records its join and filter and is always routed to review
 
 **Given** the fixture
 **When** `hcm-match` runs
 **Then** each rule case the fixture covers produces the expected row
 
-### Story 4.4: Rank candidates, and Mary picks among them
+### Story 4.4: Join paths, ranked candidates, and Mary picks among them
 
 **Implements:** FR-16
 
@@ -756,17 +763,17 @@ So that I choose with judgement but can never invent a table or column.
 **Acceptance Criteria:**
 
 **Given** the columns with "no rule fired"
-**When** I run `hcm-candidates new-sources/hcm/<estate> --group work/<estate>/<group>`
-**Then** it writes `groups/<group>/candidates.csv`: per column, up to 10 Fusion columns ranked by token overlap of names and descriptions and by type compatibility, with the score and the margin between the first and second candidate
+**When** I run `hcm-candidates --group hcm/<group>`
+**Then** it writes `groups/<group>/candidates.csv`: per column, up to 10 Fusion columns ranked by token overlap of names and descriptions, by type compatibility and by accepted `maps_to` facts (Story 4.7), with the score, the margin between the first and second candidate, and the facts that backed each candidate
 
 **Given** a passed gate `3`
 **When** I choose "HCM mapping" on Mary's menu
-**Then** Mary runs `gate --check 3`, cuts `slice/4/` with `--r12-list r12-list.csv` (one unit per source table), runs `hcm-match` and then `hcm-candidates`, and works unit by unit
+**Then** Mary runs `gate --check 3`, cuts `slice/4/` with `--r12-list r12-list.csv` (one unit per source table), and for each unit first writes its rows of `groups/<group>/join-paths.csv` (`r12_table, seq, fusion_table, join_condition, row_filter, citations`: which Fusion tables hold the table's data, how they join, which date-effective and language rows count), each cited; then she runs `hcm-match` and `hcm-candidates`, and works unit by unit, with the accepted facts for each column shown in its packet
 **And** she writes `groups/<group>/picks.csv` (`source_column_id, seq, target_table, target_column, filter, status, confidence, reason, sources`): only candidates from `candidates.csv`, or `no_equivalent`, one row per target of a split; an unsettled point is an open question in `groups/<group>/picks.questions.md`; then she runs `hcm-merge`
 
 **Given** `groups/<group>/picks.csv`
 **When** `hcm-merge` validates it
-**Then** a pick that is not among the column's candidates, a target that does not exist, or a value not allowed is reported and nothing is merged
+**Then** a pick that is not among the column's candidates, a target that does not exist, a join path naming a Fusion table that does not exist, or a value not allowed is reported and nothing is merged
 
 ### Story 4.5: Score confidence, set the threshold, and route rows to review
 
@@ -779,14 +786,14 @@ So that our time goes to the hard rows and the threshold is set by evidence, not
 **Acceptance Criteria:**
 
 **Given** `golden/golden.csv`
-**When** I run `hcm-calibrate new-sources/hcm/<estate>`
+**When** I run `hcm-calibrate`
 **Then** it writes `threshold.csv`: the lowest confidence at which rows matched by the pipeline agree with the golden set, with the agreement rate by status
 
 **Given** matches and picks
-**When** I run `hcm-merge new-sources/hcm/<estate> --group work/<estate>/<group>`
-**Then** each row's confidence combines the rule's base confidence, the candidate margin, Mary's rating and the guard results with the weights of `settings.csv`, never Mary's rating alone, and the spot-check sample uses its `spot_check_rate`
+**When** I run `hcm-merge --group hcm/<group>`
+**Then** each row's confidence combines the rule's base confidence (for H2, `hdl_base_confidence`), the candidate margin, accepted facts, Mary's rating and the guard results with the weights of `settings.csv`, never Mary's rating alone, and the spot-check sample uses its `spot_check_rate`
 **And** a setting missing from `settings.csv` is reported as an error with exit code `3`, so gate `4` cannot pass until a person sets it
-**And** it writes `reviews/to-review-<group>.csv` with every row below the threshold, every split, merge, grain change, `no_equivalent` and unverified-rule row, plus a spot-check sample of the rows above the threshold, and adds the group's rows to `mapping-sheet.csv` with the identity and stage-1 columns and `row_id` of AD-17
+**And** it writes `reviews/to-review-<group>.csv` with a `row_kind` column: every join path (`join_path`), and (`column`) every row below the threshold, every split, merge, grain change, `no_equivalent` and unverified-rule row, plus a spot-check sample of the rows above the threshold, and adds the group's rows to `mapping-sheet.csv` with the identity and stage-1 columns and `row_id` of AD-17
 
 ### Story 4.6: Merge the HCM team's reviews and close step 4
 
@@ -798,14 +805,15 @@ So that the group's mapping is confirmed and each later group runs faster.
 
 **Acceptance Criteria:**
 
-**Given** `reviews/review-<group>-<n>.csv` returned by the HCM team (`row_id, action, target_table, target_column, note`)
+**Given** `knowledge/estates/hcm/reviews/review-<group>-<n>.csv` returned by the HCM team (`row_id, action, target_table, target_column, note`)
 **When** `hcm-merge` runs again
 **Then** it validates the file (actions `accept`, `change`, `reject`, `needs_functional_input`; changed targets exist; no routed row without an action) and refuses an invalid file with the reasons
-**And** it adds the review columns to `mapping-sheet.csv` without overwriting earlier columns, sets each row's status (Direct, Direct with filter, Split or merge, No equivalent, Out of scope, Open), and writes accepted and changed decisions to `rules/learned.csv` as H1 rules
+**And** once every routed row of the group has an action, it writes `landing-layout.csv` (`fusion_table, fusion_column, data_type, length, held_from, groups`; `held_from` from `history.csv`): every Fusion table and column the estate's accepted join paths and final rows use, the layout the phase-1 code reads
+**And** it writes the reviewed join paths to `hcm/master/join-paths.csv` with their `row_id` (`<estate>::join::<group>.<r12_table>.<seq>`) and review action, adds the review columns to `mapping-sheet.csv` without overwriting earlier columns, sets each row's status (Direct, Direct with filter, Split or merge, No equivalent, Out of scope, Open), and writes accepted and changed decisions to `rules/learned.csv` as H1 rules
 
 **Given** gate `4`
 **When** it runs
-**Then** it fails while an R12 list row of the group has no mapping-sheet row with a final status, or a routed row has no HCM team action, and it fingerprints the mapping sheet by the group's rows only
+**Then** it fails while an R12 table of the group has no accepted join path, an R12 list row of the group has no mapping-sheet row with a final status, a routed row has no HCM team action, an enabled R12 flexfield column lands on no Fusion flexfield column without the status `No equivalent` or `Out of scope`, or a date-effective Fusion table (one with an `EFFECTIVE_START_DATE` column) on an accepted join path has no `history.csv` row; it fingerprints the mapping sheet and join paths by the group's rows only, and the estate's `knowledge/estates/hcm/` files
 
 **Given** a confirmed mapping sheet
 **When** any gate from `4` on runs
@@ -815,6 +823,29 @@ So that the group's mapping is confirmed and each later group runs faster.
 **Given** the fixture group taken through steps 1 to 4, with reviews written by the build for test and marked as such
 **When** gate `4` and `migration-review` have run on `groups/<group>/picks.csv`
 **Then** the mapping is confirmed for the fixture group, and a second run of the same group uses the learned rules
+
+### Story 4.7: Reference facts from downloaded documents
+
+**Implements:** FR-16, NFR-6
+
+As Mary choosing a Fusion column,
+I want the useful points of Oracle's guides, HDL templates and white papers as checked facts,
+So that a pick can rest on what a document says, without the document in my context and without a fact the jar has not checked.
+
+**Acceptance Criteria:**
+
+**Given** documents in `knowledge/estates/hcm/ref/` (`.html` or `.txt`) listed in `knowledge/estates/hcm/ref/documents.csv`
+**When** I choose "Reference facts" on Mary's menu (outside the step chain, once per document)
+**Then** Mary reads the document one section at a time and writes rows of `hcm/master/facts.csv` (`fact_id, doc_id, location, quote, r12_table, r12_column, fusion_table, fusion_column, kind`; kind `maps_to`, `lands_in` or `note`), each with the passage it rests on copied word for word
+
+**Given** `facts.csv`
+**When** `hcm-merge` runs
+**Then** a fact whose quote is not found word for word in its document (after collapsing runs of white space), whose document is not in `documents.csv`, or whose Fusion table or column is not in `fusion/columns.csv` is reported and never used
+**And** a fact is used only once `knowledge/estates/hcm/fact-decisions.csv` (`fact_id, decision, decided_by, note`) accepts it: it then raises its candidate's rank (`weight_fact`), appears in the step-4 packet of its column, and can be cited as `[ref:<fact_id>]`, which every gate from `4` on checks against the accepted facts
+
+**Given** the fixture's test document
+**When** a fact with an altered quote and a fact naming a Fusion column that does not exist are added
+**Then** both are reported, and only the correct, accepted fact changes the ranking
 
 ## Epic 5: A developer can understand the group without opening Informatica or ODI
 
@@ -830,9 +861,9 @@ So that I never need to open Informatica or ODI to know what it does.
 
 **Acceptance Criteria:**
 
-**Given** a passed gate `4` and `slice/5/` cut for the group, with one unit per mapping (split along its structure when over the packet limit)
+**Given** a passed gate `3` (the as-is needs nothing from Fusion, so it is written while step 4 runs) and `slice/5/` cut for the group, with one unit per mapping (split along its structure when over the packet limit)
 **When** I choose "Write as-is" on Winston's menu
-**Then** Winston runs `gate --check 4`, takes one unit at a time, reads its packet, and writes one part under `as-is.parts/`: what happens to each target column, and every filter, join, lookup, expression and update path, each statement cited with `[kb:]`, and records the unit in `progress.csv`, so the work can stop and resume
+**Then** Winston runs `gate --check 3`, takes one unit at a time, reads its packet, and writes one part under `as-is.parts/`: what happens to each target column, and every filter, join, lookup, expression and update path, each statement cited with `[kb:]`, and records the unit in `progress.csv`, so the work can stop and resume
 **And** anything of the unit he leaves undescribed goes in `as-is-not-described.csv` (`row_id, reason`)
 **And** expressions and SQL are quoted exactly as in the packet, never rewritten
 
@@ -870,11 +901,12 @@ So that the design and the code start from the new sources, not from R12.
 
 **Acceptance Criteria:**
 
-**Given** the as-is and the group's confirmed rows in `mapping-sheet.csv`
-**When** I choose "Write to-be" on Winston's menu
+**Given** the as-is, a passed gate `4` and the group's confirmed rows in `mapping-sheet.csv`
+**When** I choose "Write to-be" on Winston's menu, which runs `gate --check 4` first
 **Then** Winston writes `to-be.parts/` and `to-be.csv` (`target_column_id, rule, source_refs, replaces, citations`): for every target column, a rule or a constant, its Fusion source columns cited with `[map:]`, and the extracted expression it replaces cited with `[kb:]`, quoted exactly
 **And** a source column whose mapping is `No equivalent`, `Out of scope` or a split is carried as the mapping sheet says, never re-decided
-**And** in phase 1 the rule reads the Fusion tables and columns as if landed on Azure under those names; nothing about the HCM extract or CSV layer is designed
+**And** in phase 1 the rule reads the Fusion tables and columns under the landing layout (`hcm/master/landing-layout.csv`); a source the layout does not hold is reported by gate 5; nothing about the HCM extract is designed
+**And** a target that keeps history (SCD type 2, snapshots, append) reading a table whose `held_from` is later than the history the target holds gets an open question to the Operator: accept history from `held_from` only, or plan a one-off R12 historical load after phase 1
 
 ### Story 5.4: Gate 5
 
@@ -889,6 +921,7 @@ So that a design is never built on an as-is or to-be with gaps, broken citations
 **Given** `as-is.parts/`, `to-be.parts/` and their CSV companions
 **When** `gate 5` runs
 **Then** it fails when a citation does not resolve to a row of `slice/5/`, the mapping sheet or `supplied/`; when a transformation, port, filter, lookup or link of the slice is neither cited in the as-is nor listed in `as-is-not-described.csv` (`row_id, reason`); when a target column of the group has no row in `to-be.csv`; when a `to-be.csv` row cites no mapping-sheet row; or when an open question has no answer
+**And** it fails unless both the gate `3` and the gate `4` records are valid
 **And** with no findings it writes `gate-5.record.csv`, and `assemble-doc` writes `as-is.md` and `to-be.md`
 
 ### Story 5.5: Take both phase-1 groups through step 5
@@ -979,7 +1012,7 @@ So that a developer can implement each story without asking or guessing anything
 **Acceptance Criteria:**
 
 **Given** a group at gate `6-stories`
-**When** I run `ready work/<estate>/<group>`
+**When** I run `ready <tool>/<group>`
 **Then** it recomputes every gate record of steps 1 to 6 and fails when one is missing or a fingerprint differs, an open question has no answer, a citation does not resolve, or a design checklist item is neither settled nor not applicable
 
 **Given** `ready` passes
@@ -1059,7 +1092,7 @@ So that fluent but wrong code is caught before anyone deploys it.
 **Then** it checks each block against the rows it cites, the to-be rule of each column and the story's test cases, sends clear errors back to Amelia, turns unsettled points into open questions, and writes `code-<story_id>.review.csv` with its last row `reviewed` only when nothing is open
 
 **Given** every story of the group reviewed
-**When** I run `audit work/<estate>/<group>`
+**When** I run `audit <tool>/<group>`
 **Then** every gate record of steps 1 to 7 is recomputed and passes, and no cited Knowledge Base row or supplied file has changed since its gate
 
 ### Story 7.4: Take both phase-1 groups to PySpark and close phase 1

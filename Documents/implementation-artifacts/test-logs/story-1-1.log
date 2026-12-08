@@ -1,0 +1,24 @@
+## 1.1 edge cases 2026-11-26T16:01:50Z
+### filter: ./build.sh test BuildTest
+PASS  BuildTest.testThreeJarsExist
+
+tests: 6 passed, 0 failed, 0 skipped
+### a deliberately failing test
+exit=1
+### a main class importing java.net
+FAIL  ArchitectureTest.testNoNetworkScriptEngineProcessOrReflection
+FAIL  ArchitectureTest.testOnlyJavaBaseAndJavaXml
+tests: 2 passed, 2 failed, 0 skipped
+### infa package using odi package (does not even compile, as odi.Nothing does not exist)
+src/main/java/inf2py/infa/ZzBad2.java:2: error: package inf2py.odi does not exist
+1 error
+### unknown build target
+usage: ./build.sh [build | test [text] | jars | confirm-infa | confirm-odi]
+exit=2
+### clean build again
+tests: 11 passed, 0 failed, 0 skipped
+built build/inf2py-infa.jar build/inf2py-odi.jar build/inf2py-common.jar
+### infa package using an existing odi class
+FAIL  ArchitectureTest.testToolPackagesNeverImportTheOtherTool
+      java.lang.AssertionError: /home/kamal/office-work/POC-Inf2PySpark/src/main/java/inf2py/infa/ZzBad2.java (package inf2py.infa) uses inf2py.odi
+tests: 3 passed, 1 failed, 0 skipped

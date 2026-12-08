@@ -1,0 +1,8 @@
+# Team overrides for Amelia (bmad-agent-dev): the migration workflows on this agent's menu (AD-18).
+# Each item names its workflow's file by explicit path; the workflow is edited under skills/ and copied by
+# ./build.sh skills. No agent file is edited.
+
+[[agent.menu]]
+code = "MV"
+description = "Migration: review an output (independent review, in a new chat)"
+prompt = "Read the file {project-root}/.agents/skills/migration-review/SKILL.md in full and follow it exactly. Run it in a new chat."

@@ -1,0 +1,28 @@
+# Team overrides for Mary (bmad-agent-analyst): the migration steps she owns (AD-18).
+# Each item names its workflow's file by explicit path; the workflow is edited under skills/ and copied by
+# ./build.sh skills. No agent file is edited.
+
+[[agent.menu]]
+code = "M1"
+description = "Migration step 1: pick a group (record the mappings the Operator names as a group, and gate it)"
+prompt = "Read the file {project-root}/.agents/skills/migration-pick-group/SKILL.md in full and follow it exactly."
+
+[[agent.menu]]
+code = "M2"
+description = "Migration step 2: source-to-target handout and the R12 list for a group"
+prompt = "Read the file {project-root}/.agents/skills/migration-handout/SKILL.md in full and follow it exactly."
+
+[[agent.menu]]
+code = "M3"
+description = "Migration step 3: record handout confirmation (the group owner's confirmations and corrections)"
+prompt = "Read the file {project-root}/.agents/skills/migration-confirm-handout/SKILL.md in full and follow it exactly."
+
+[[agent.menu]]
+code = "M4"
+description = "Migration step 4: HCM mapping (join paths, picks among real Fusion candidates, the HCM team's review)"
+prompt = "Read the file {project-root}/.agents/skills/migration-hcm-mapping/SKILL.md in full and follow it exactly."
+
+[[agent.menu]]
+code = "MV"
+description = "Migration: review an output (independent review, in a new chat)"
+prompt = "Read the file {project-root}/.agents/skills/migration-review/SKILL.md in full and follow it exactly. Run it in a new chat."

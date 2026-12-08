@@ -1,0 +1,19 @@
+## 1.8 edge cases 2026-11-26T16:30:14Z
+### accented names on standard output (LANG=C to prove UTF-8 is forced)
+"row_id","parent_id","name","databasetype","businessname","description","constraint","tableoptions","tablespace","objectversion","versionnumber","citation"
+"latin-estate::target::F.DÉPENSES","latin-estate::folder::F","DÉPENSES","","","","","","","","","[kb:latin-estate::target::F.DÉPENSES]"
+### --where value holding '='
+"row_id","parent_id","position","file","section","name","value","withheld","citation"
+"infa-workflow::parameter::F\.WF\:wf_HR_NIGHTLY\.ST\:s_m_LOAD_JOBS.$$WITH_EQUALS","","10","parameters/hr.prm","F.WF:wf_HR_NIGHTLY.ST:s_m_LOAD_JOBS","$$WITH_EQUA
+### multi-line expression stays one CSV record
+2 records
+"IIF(ISNULL(NAME),\r\n    'UNKNOWN',  -- no name\r\n    NAME )  "
+### unit tests
+PASS  FindTest.testAtMostFiftyRowsThenMore
+PASS  FindTest.testByColumnValue
+PASS  FindTest.testById
+PASS  FindTest.testByNamePatternIgnoringCase
+PASS  FindTest.testCitationEscapesBackslashes
+PASS  FindTest.testUsageErrorsNameWhatExists
+
+tests: 6 passed, 0 failed, 0 skipped

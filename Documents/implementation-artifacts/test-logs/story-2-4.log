@@ -1,0 +1,32 @@
+## 2.4 2026-11-26T16:59:25Z
+### sample: errors (all lineage breaks for sequences not exported)
+extract odi-sample: read 27 files, skipped 1, 10051 rows, 28 not-read rows, 5 errors -> /tmp/claude-1000/-home-kamal-office-work-POC-Inf2PySpark/1c5a860b-505f-4575-a823-905019c416d4/scratchpad/kbtry/odi-sample
+"kind","file","location","object_id","message"
+"lineage_break","","column_lineage","odi-sample::odi_expression_ref::JUMP.EDW Loads.Load ACCOUNT_D.ACCOUNT_D.OUTPUT1.ACCOUNT_KEY.1.R0","the sequence :JUMP.ACCOUNT_KEY the expression uses is not in this estate; its defini
+"lineage_break","","column_lineage","odi-sample::odi_expression_ref::JUMP.EDW Loads.Load BROKER_D.BROKER_D.OUTPUT1.BROKER_KEY.1.R0","the sequence BROKER_KEY.NEXTVAL the expression uses is not in this estate; its definiti
+"lineage_break","","column_lineage","odi-sample::odi_expression_ref::JUMP.EDW Loads.Load COMPANY_D.COMPANY_D.OUTPUT1.COMPANY_KEY.1.R0","the sequence JUMP.CUSTOMER_KEY.NEXTVAL the expression uses is not in this estate; it
+"lineage_break","","column_lineage","odi-sample::odi_expression_ref::JUMP.EDW Loads.Load CUSTOMER_D.CUSTOMER_D.OUTPUT1.CUSTOMER_KEY.1.R0","the sequence JUMP.CUSTOMER_KEY.NEXTVAL the expression uses is not in this estate;
+"lineage_break","","column_lineage","odi-sample::odi_expression_ref::JUMP.EDW Loads.Load SECURITY_D.SECURITY_D.OUTPUT1.SECURITY_KEY.1.R0","the sequence JUMP.SECURITY_KEY.NEXTVAL the expression uses is not in this estate;
+810 lineage rows; 262 target columns; 236 reach a source column; 8 have a value that starts in the mapping (constant or sequence)
+dependencies: {'reads_datastore': 26, 'writes_datastore': 18, 'uses_mapping': 3}
+entities: 18
+### phase-1 ODI candidate: CUSTOMER_D
+"odi-sample::entity::EDW.CUSTOMER_D","odi-sample::odi_datastore::EDW.CUSTOMER_D","odi-sample::odi_mapping::JUMP.EDW Loads.Load CUSTOMER_D","","1","0","6","0","0","2"
+### wider corpus
+extract checkmate-odi: read 197 files, skipped 78, 40819 rows, 190 not-read rows, 3661 errors -> /tmp/claude-1000/-home-kamal-office-work-POC-Inf2PySpark/1c5a860b-505f-4575-a823-905019c416d4/scratchpad/corpus/checkmate-odi-kb
+	Command being timed: "java -jar build/inf2py-odi.jar extract /home/kamal/etl-corpus/checkmate-odi --out /tmp/claude-1000/-home-kamal-office-work-POC-Inf2PySpark/1c5a860b-505f-4575-a823-905019c416d4/scratchpad/corpus/checkmate-odi-kb"
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:05.96
+	Maximum resident set size (kbytes): 2388704
+errors by kind: {'duplicate_identifier': 3644, 'unresolved_reference': 17}
+lineage breaks: []
+11891 lineage rows
+### unit tests
+PASS  OdiSharedLayerTest.testDependencies
+PASS  OdiSharedLayerTest.testEntities
+PASS  OdiSharedLayerTest.testFindBehavesTheSameInBothJars
+PASS  OdiSharedLayerTest.testIntegrityOnEveryOdiEstate
+PASS  OdiSharedLayerTest.testLineageThroughAReusableMapping
+PASS  OdiSharedLayerTest.testLineageThroughExpressionsToSourceColumns
+PASS  OdiSharedLayerTest.testSameShapeAsInformatica
+
+tests: 7 passed, 0 failed, 0 skipped

@@ -2,7 +2,7 @@
 title: PRD — Informatica and ODI to PySpark Migration Assistant, phase 1
 status: final
 created: 2026-11-26
-updated: 2026-11-26
+updated: 2026-11-27
 ---
 
 # PRD — Informatica and ODI to PySpark Migration Assistant, phase 1
@@ -42,7 +42,7 @@ The outputs are also read by ETL owners, who check the as-is, and by Data Engine
 The steps carry the numbers of the migration plan, and every "step N" in this PRD means that step.
 
 - **Step 0.** Once per estate: the Operator runs the jar on the full Informatica export and on the full ODI export. Each gives a Knowledge Base and two lists: errors, and content not read. The Operator reads both and explains every error before step 1.
-- **Step 1.** The Operator asks Mary to propose groups. Mary lists the entities the estate loads and the mappings behind each; the Operator chooses one.
+- **Step 1.** The Operator gives Mary the mappings of the group, as the developers decided it; Mary records it and gates it. (Until D130, 2026-12-08, Mary proposed groups; she no longer does.)
 - **Step 2.** Mary writes the source-to-target handout for the group and the list of every R12 table and column the group reads.
 - **Step 3.** The group owner confirms or corrects the handout.
 - **Step 4.** Mary maps each R12 column on the list to Fusion HCM. The HCM team reviews the rows sent to review and confirms the mapping.
@@ -137,7 +137,7 @@ The jar reads one estate and writes its Knowledge Base. Realizes step 0.
 
 ### 4.4 Pick a group
 
-**FR-12: Propose groups.** The jar writes an **estate inventory** from the Knowledge Base: each entity the estate loads (its target tables), the mappings and workflows behind it, and a complexity score built from counts (transformations, lookups, expressions, SQL overrides, custom knowledge modules, parameters). Mary proposes groups, and an order for them, from it: small groups first, and dimensions before the facts that carry their keys. Realizes step 1.
+**FR-12: Record the group.** *Changed 2026-12-08 (build decision D130): the developers decide the groups, by dimensions and facts, and name the mappings; Mary records them and proposes nothing. The estate inventory below is no longer written: the jar's `--inventory` option was removed with it.* First version: The jar writes an **estate inventory** from the Knowledge Base: each entity the estate loads (its target tables), the mappings and workflows behind it, and a complexity score built from counts (transformations, lookups, expressions, SQL overrides, custom knowledge modules, parameters). Mary proposes groups, and an order for them, from it: small groups first, and dimensions before the facts that carry their keys. Realizes step 1.
 - The score is a count, not a judgement, and the inventory shows what it is made of.
 - The inventory lists each knowledge module a mapping uses. Whether a knowledge module is standard or custom is taken from the export where it says so; otherwise it is an open question.
 - The Operator chooses the group. The jar then adds everything the chosen mappings depend on.
@@ -162,32 +162,35 @@ This step follows the R12 to Fusion HCM note, run on one group's R12 list. It us
 - A change to a rule re-runs the rows it touched.
 - A human decision is never overridden by a rule.
 - A column mapped for an earlier group is reused (rule H1).
-- A column with a lookup type carries the rule "lookup translation required", with the R12 and Fusion code values (rules X4, R8). A surrogate key is mapped as a key, and its values are marked as different in Fusion (rule E3).
+- A column with a lookup type carries the rule "lookup translation required", with the R12 and Fusion code values (rules X4, R8); where the HCM team's lookup code map covers its codes, "lookup translation available". A surrogate key is mapped as a key, and its values are marked as different in Fusion (rule E3).
+- The decisions of the data migration (the HDL mapping), when the HCM team provides it, are applied as rules ahead of the catalogue and are unverified until the HCM team accepts them. Flexfield columns are matched with the flexfield definitions of both R12 and Fusion.
+- Every input is a file a person hands over, one folder per estate under `knowledge/estates/hcm/`; the queries and templates that produce them are in `knowledge/estates/hcm/queries/`.
 
-**FR-16: Candidates, then the agent picks.** For a column no rule matched, the jar ranks candidate Fusion columns from the HCM inputs by name, description and data type. Mary chooses only among those candidates, or answers "no equivalent", and records confidence, reason and sources.
+**FR-16: Join paths, candidates, then the agent picks.** *Changed 2026-12-08 (build decision D135): step 4 is now a checklist Mary follows, from every source that can be arranged, ending in one pack (`mapping.md`) and one sheet (`mapping.csv`) in which the HCM team records its decisions. The rule catalogue, the scoring, the threshold, the candidates, the master mapping sheet, the landing layout and the reference facts are removed; the tool keeps two checks (every Fusion name exists, every quote is in its source). What follows is the first version.* Mary works one R12 table at a time. She first records its join path: which Fusion tables hold its data, how they join, and which date-effective and language rows count; every join path goes to review. For a column no rule matched, the jar ranks candidate Fusion columns from the Fusion column list (an offline copy of Tables and Views for HCM, or the list exported from Fusion) by name, description and data type. Mary chooses only among those candidates, or answers "no equivalent", and records confidence, reason and sources.
+- Reference documents downloaded by the Operator (Oracle's HCM guides, HDL templates, white papers) reach Mary as facts: she records each useful point with a word-for-word quote, the jar checks that the quote is in the document and that every Fusion name exists, and only facts the HCM team accepts are used, to rank candidates and as cited evidence. A fact never adds a Fusion name outside the column list.
 - The jar checks every pick: the Fusion table and column exist in the pinned release, and the data types are compatible. A failure goes to review with the reason.
 
 **FR-17: Route and confirm.** The confidence score combines the signals of the note's section 9 (the rule that fired, the margin between candidates, the agent's own rating, the guard results); the agent's rating is never used alone. The threshold is set from the golden set. Rows below it, and every split, merge, "no equivalent" or unverified-rule row, go to a review CSV. The HCM team works them (Accept, Change, Reject, Needs functional input) and confirms the mapping. The HCM team also spot-checks a sample of the rows above the threshold.
 - The jar validates a returned review file before anything moves on: allowed values only, changed targets exist, no review row left without an action.
-- The gate fails when an R12 column on the list has no row, or when two R12 columns land on one Fusion column without a note (guard G5).
+- The gate fails when a date-effective Fusion table on an accepted join path has no recorded start of history (`history.csv`), when an R12 table of the group has no accepted join path, an R12 column on the list has no row, an enabled flexfield column lands on no Fusion flexfield column without the status No equivalent or Out of scope, or two R12 columns land on one Fusion column without a note (guard G5).
 - Accepted and changed rows become human-decision rules and golden mappings.
 - Where Fusion holds the data at another grain (a pre-joined view, a date-effective record, one R12 table split over several Fusion objects), the row records the join, the filter and the change of grain; it is never written as a plain column-to-column match. Such rows always go to review.
 - **Step 4 is done when the HCM team has confirmed the group's mapping.**
 
-**FR-18: The master mapping sheet.** One file holds the mapping across all groups. Each stage adds columns and never overwrites earlier ones, as in the note's section 14. Its identity columns name the group and the mappings that read each R12 column (in place of the note's reports and OLAP object), and its statuses are the note's (Direct, Direct with filter, Split or merge, No equivalent, Out of scope, Open).
+**FR-18: The master mapping sheet.** One file holds the mapping across all groups. Each stage adds columns and never overwrites earlier ones, as in the note's section 14. Its identity columns name the group and the mappings that read each R12 column (in place of the note's reports and OLAP object), and its statuses are the note's (Direct, Direct with filter, Split or merge, No equivalent, Out of scope, Open). When a group's step 4 closes, the jar writes the landing layout from the confirmed rows: each Fusion table and column the estate's groups use, with its type and length.
 
-No public sample reads R12 HR tables, and R12's column reference (eTRM) is not public. Step 4 is built and tested on a fixture, marked as test data, until a real export is available: the R12 side and a small mapping that reads it are written by hand (the job and grade tables); the Fusion side comes from Oracle's public Tables and Views for HCM; the rules and golden mappings are written from the note's seed catalogue (addendum D).
+No public sample reads R12 HR tables. On a real estate, R12's column meanings come from read-only queries on R12's own dictionary (the content of eTRM), so eTRM itself is not needed. Step 4 is built and tested on a fixture, marked as test data, until a real export is available: the R12 side and a small mapping that reads it are written by hand (the job and grade tables); the Fusion side comes from Oracle's public Tables and Views for HCM; the rules and golden mappings are written from the note's seed catalogue (addendum D).
 
 ### 4.7 As-is and to-be
 
-**FR-19: Write the as-is.** Winston writes one as-is for the group: what happens to each target column, every filter, join, lookup, expression and update path, and how the workflows run the mappings (order, link conditions, parameters, failure and restart). Realizes step 5.
+**FR-19: Write the as-is.** The as-is needs nothing from Fusion, so it may be written once the handout is confirmed, while step 4 runs; the to-be (FR-20) waits for the confirmed HCM mapping. Winston writes one as-is for the group: what happens to each target column, every filter, join, lookup, expression and update path, and how the workflows run the mappings (order, link conditions, parameters, failure and restart). Realizes step 5.
 - A developer can build from it without opening Informatica or ODI.
 - It always covers, where the group has them: incremental loads (watermarks such as `$$LastRunDate`, mapping variables, ODI journalising, deletes on the Fusion side), orchestration (dependencies, restart, schedules), parameter files and environment settings, surrogate keys and sequences, slowly changing dimensions and merge rules, logging, reject rows and alerting, and safe reruns.
 - Every factual statement cites a Row identifier.
 - It is complete: every transformation, port, filter, lookup and link in the slice is described, or listed as not described with the reason.
 - Logic the export does not hold in full (a stored procedure call, a Java transformation, the SQL of a custom knowledge module) becomes an open question asking the user for it (FR-11). Once supplied, it is described like the rest, and flagged for the design.
 
-**FR-20: Write the to-be.** Winston writes, for each target of the group, the table on Azure, its columns, and for each column the rule that fills it, written against the Fusion tables and columns of the confirmed HCM mapping. In phase 1 the code reads Fusion data under those table and column names, as if landed on Azure with them; the HCM extract and CSV layer between Fusion and Azure is added after phase 1.
+**FR-20: Write the to-be.** Winston writes, for each target of the group, the table on Azure, its columns, and for each column the rule that fills it, written against the Fusion tables and columns of the confirmed HCM mapping. In phase 1 the code reads Fusion data under the landing layout: the Fusion tables and columns the confirmed mapping uses, written when step 4 closes. The HCM extract added after phase 1 must deliver files in that layout, so the phase-1 code does not change.
 - Every target column has a rule or a constant. An open question stops the step until it is answered (FR-11).
 - Each rule shows the expression it replaces, exactly as extracted.
 
@@ -285,8 +288,13 @@ There is no earlier extractor to compare with, as there was for OBIEE, so the ex
 
 1. **When will a real Informatica and ODI export be available, with the HCM inputs?** Until then, SM-2 runs on public samples and step 4 on a hand-made R12 fixture.
 2. **Which group goes first on the real estate?** The note suggests a small dimension (job or grade).
-3. **May Oracle's Tables and Views for HCM be used in an AI tool?** The note asks information governance to confirm. Blocks step 4 on real data, not the build.
+3. ~~May Oracle's documentation be used in an AI tool?~~ Decided 2026-11-27: yes, governance approves.
 4. **Does Copilot on the target system run terminal commands in agent mode?** FR-10 assumes it does. If not, each agent workflow names the jar commands and the Operator runs them. Checked on the first group.
+
+5. ~~The Fusion column list~~ Decided 2026-11-27: the export from Fusion through BI Publisher (option B) is the main source; an offline copy of Tables and Views (option A) is optional, for descriptions.
+6. **Does an HDL data migration mapping exist, and who owns it?**
+7. ~~What does the phase-1 code read?~~ Decided 2026-11-27: the landing layout written when step 4 closes (FR-18, FR-20).
+8. ~~History~~ Decided 2026-11-27: like for like in phase 1 (each target keeps the history the old mapping keeps); how far back each date-effective Fusion table goes is recorded by the HCM team in `history.csv` and checked by gate 4; a gap becomes an open question in the to-be (migration plan, open decision 7).
 
 None of these blocks the architecture or the start of the jar, except as noted in question 4.
 

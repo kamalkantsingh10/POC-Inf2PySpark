@@ -1,0 +1,13 @@
+PASS  ReviewFindingsTest.testCipherTextIsWithheld
+PASS  ReviewFindingsTest.testCoverageSplitsTableAttributesByParent
+PASS  ReviewFindingsTest.testDiamondKeepsBothEdges
+PASS  ReviewFindingsTest.testGlobalShortcutIsNotLinkedLocally
+PASS  ReviewFindingsTest.testLookupCallAndUndeclaredParameter
+PASS  ReviewFindingsTest.testNoCredentialInUnparsed
+PASS  ReviewFindingsTest.testNormalisedWhitespaceInUtf16
+PASS  ReviewFindingsTest.testOutputInsideEstateIsRefused
+PASS  ReviewFindingsTest.testTwoInstancesOfOneMapplet
+PASS  ReviewFindingsTest.testTwoRepositoriesAreNotMerged
+PASS  ReviewFindingsTest.testUndeclaredEntityIsReported
+
+tests: 11 passed, 0 failed, 0 skipped

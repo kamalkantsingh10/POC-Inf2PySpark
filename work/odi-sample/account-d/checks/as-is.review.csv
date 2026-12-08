@@ -1,5 +1,0 @@
-"finding_id","kind","citation","file","message","resolution"
-"R001","error","[kb:odi-sample::odi_expression::JUMP.EDW Loads.Extract ACCOUNTS.GET_ACCOUNT_STATUS.OUTPUT1.ACCOUNT_STATUS.1]","as-is.parts/030.md","`GET_ACCOUNT_STATUS` is the component's name, cited to its expression row: cite the component. Review by the build standing in for migration-review (test run, Story 5.5).","corrected in the part: the cited row now holds the quoted value"
-"R002","error","[kb:odi-sample::odi_expression::JUMP.EDW Loads.Extract ACCOUNTS.GET_CURRENT_ACCOUNT_STATUS.OUTPUT1.CURRENT_ACCOUNT_STATUS.1]","as-is.parts/030.md","`GET_CURRENT_ACCOUNT_STATUS` is the component's name, cited to its expression row: cite the component.","corrected in the part: the cited row now holds the quoted value"
-"R003","error","","as-is.parts/","Spot check (SM-4): 5 characterising statements cited the object, not the row holding the evidence; see Documents/implementation-artifacts/as-is-spot-check.md","corrected: each now cites its evidence row"
-"R004","reviewed","","as-is.md","de07d8b42abc7809614069cfafe562cb1fa4021cbb357f7c975abb3d1dda1b2c","2026-11-27"

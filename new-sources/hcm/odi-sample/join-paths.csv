@@ -1,3 +1,0 @@
-"row_id","group","r12_table","seq","fusion_table","join_condition","row_filter","citations","review_action","review_file"
-"odi-sample::join::account-d.ACCOUNT_D.1","account-d","ACCOUNT_D","1","ACCOUNT_D","","","[kb:odi-sample::odi_datastore::EDW.ACCOUNT_D]","accept","reviews/review-account-d-1.csv"
-"odi-sample::join::account-d.CUSTOMER.1","account-d","CUSTOMER","1","CUSTOMER","","","[kb:odi-sample::odi_datastore::TRADE_DATA.CUSTOMER]","accept","reviews/review-account-d-1.csv"

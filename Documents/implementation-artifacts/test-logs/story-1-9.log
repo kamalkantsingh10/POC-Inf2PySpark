@@ -1,0 +1,13 @@
+## 1.9 2026-11-26T16:31:59Z
+wrote Documents/implementation-artifacts/kb-confirmation-infa.md (all differences explained)
+extract infa-sample: read 2 files, skipped 1, 1451 rows, 4 not-read rows, 7 errors -> kb/infa-sample
+exit=3
+extract infa-sample-2: read 9 files, skipped 0, 1630 rows, 21 not-read rows, 15 errors -> kb/infa-sample-2
+exit=3
+infa-sample
+infa-sample-2
+PASS  ConfirmTest.testRawCountsEqualParserCountsAndEveryDifferenceIsZero
+PASS  ConfirmTest.testRerunIntoTheSameFolder
+PASS  ConfirmTest.testRerunsAreByteIdentical
+
+tests: 3 passed, 0 failed, 0 skipped

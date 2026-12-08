@@ -1,0 +1,8 @@
+PASS  KindsTest.testDuplicateIdentifiersAreAllWrittenAndReported
+PASS  KindsTest.testEscaping
+PASS  KindsTest.testFormatAndParentChain
+PASS  KindsTest.testGlobalParent
+PASS  KindsTest.testRefusesWrongParentOrPartCount
+PASS  KindsTest.testRegistryRules
+
+tests: 6 passed, 0 failed, 0 skipped

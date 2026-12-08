@@ -1,0 +1,18 @@
+# Team overrides for Winston (bmad-agent-architect): the migration workflows on this agent's menu (AD-18).
+# Each item names its workflow's file by explicit path; the workflow is edited under skills/ and copied by
+# ./build.sh skills. No agent file is edited.
+
+[[agent.menu]]
+code = "W5"
+description = "Migration step 5: write the as-is of a group (may start once the handout is confirmed)"
+prompt = "Read the file {project-root}/.agents/skills/migration-as-is/SKILL.md in full and follow it exactly."
+
+[[agent.menu]]
+code = "W6"
+description = "Migration step 5: write the to-be of a group against the confirmed HCM mapping, then gate step 5"
+prompt = "Read the file {project-root}/.agents/skills/migration-to-be/SKILL.md in full and follow it exactly."
+
+[[agent.menu]]
+code = "MV"
+description = "Migration: review an output (independent review, in a new chat)"
+prompt = "Read the file {project-root}/.agents/skills/migration-review/SKILL.md in full and follow it exactly. Run it in a new chat."

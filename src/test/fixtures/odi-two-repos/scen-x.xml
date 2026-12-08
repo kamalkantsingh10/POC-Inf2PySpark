@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<SunopsisExport>
+<!-- Test data: hand-made ODI 12c exports from two repositories whose internal numbers clash (D110). -->
+<Admin RepositoryVersion="05.02.02.07" OdiVersion="12.2.1" IsLegacyIdCompatible="false" IsExportWithParents="true" />
+<Object class="com.sunopsis.dwg.dbobj.SnpScen">
+	<Field name="ScenNo" type="com.sunopsis.sql.DbInt"><![CDATA[4]]></Field>
+	<Field name="ScenName" type="java.lang.String"><![CDATA[LOAD_X]]></Field>
+	<Field name="ScenVersion" type="java.lang.String"><![CDATA[001]]></Field>
+	<Field name="IMapping" type="com.sunopsis.sql.DbInt"><![CDATA[5]]></Field>
+	<Field name="GlobalId" type="java.lang.String"><![CDATA[gs-x]]></Field>
+</Object>
+</SunopsisExport>
