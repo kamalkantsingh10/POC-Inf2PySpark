@@ -47,12 +47,14 @@ Other build targets:
 
 ```
 knowledge/                   built once, before any group starts; then left alone
-  estates/
+  raw-inputs/
     infa/                    every PowerCenter file handed over (XML exports, .prm files), in any sub-folders
     odi/                     every ODI Smart Export file handed over, in any sub-folders
-  kb/                        git-ignored: rebuild it with extract
-    infa/   infa.sqlite      the Informatica Knowledge Base: the CSV files extract writes, and the database you query
-    odi/    odi.sqlite       the ODI Knowledge Base
+  csv/                       git-ignored: rebuild it with extract
+    infa/  odi/              the CSV tables extract writes
+  kb/                        git-ignored: rebuild it with tools/kb.py load
+    infa.sqlite              the Informatica Knowledge Base, the database you query
+    odi.sqlite               the ODI Knowledge Base
 
 infa/<group>/                the Informatica team: one folder per group
 odi/<group>/                 the ODI team: one folder per group
@@ -77,9 +79,9 @@ Every input is a file someone hands over; neither the jars nor the agents connec
 
 | Input | Where it goes | How to get it |
 |---|---|---|
-| The full PowerCenter repository export: every folder, with dependencies, as XML | `knowledge/estates/infa/` | Repository Manager → Export Objects, or `pmrep objectexport -i <list> -m -s -b -r` (archived migration plan, section 5) |
-| The PowerCenter parameter files (`.prm`) the sessions use | `knowledge/estates/infa/parameters/` | Copied from the Integration Service host; they are not in the repository |
-| The full ODI 12c export: work repository (projects, models, mappings, packages, scenarios, load plans, knowledge modules, variables) and master repository (topology) | `knowledge/estates/odi/` | ODI Studio → Export the Work Repository and Export the Master Repository, **without cipher data** |
+| The full PowerCenter repository export: every folder, with dependencies, as XML | `knowledge/raw-inputs/infa/` | Repository Manager → Export Objects, or `pmrep objectexport -i <list> -m -s -b -r` (archived migration plan, section 5) |
+| The PowerCenter parameter files (`.prm`) the sessions use | `knowledge/raw-inputs/infa/parameters/` | Copied from the Integration Service host; they are not in the repository |
+| The full ODI 12c export: work repository (projects, models, mappings, packages, scenarios, load plans, knowledge modules, variables) and master repository (topology) | `knowledge/raw-inputs/odi/` | ODI Studio → Export the Work Repository and Export the Master Repository, **without cipher data** |
 
 Leave passwords out of the exports where the tool allows it. Any credential or cipher text that does arrive is withheld by the jars and never written.
 
@@ -97,7 +99,7 @@ No step goes on while one of its open questions has no answer: missing material 
 
 ## Step 1: put the exports in the knowledge folder
 
-Everything Informatica goes under `knowledge/estates/infa/`, everything ODI under `knowledge/estates/odi/`, in any sub-folders. Each is extracted as one whole, so every row identifier starts with `infa::` or `odi::`.
+Everything Informatica goes under `knowledge/raw-inputs/infa/`, everything ODI under `knowledge/raw-inputs/odi/`, in any sub-folders. Each is extracted as one whole, so every row identifier starts with `infa::` or `odi::`.
 
 - **Informatica:** the PowerCenter XML exports (`.xml`), with parameter files (`.prm`) in `parameters/`.
 - **ODI:** the Smart Export XML files (`SunopsisExport`), in any sub-folders.
@@ -113,7 +115,7 @@ Everything Informatica goes under `knowledge/estates/infa/`, everything ODI unde
 
 **Export from one repository where you can.** ODI's internal numbers are unique only inside one repository. If the files come from more than one (say development and production), the extractor resolves each number through the file's own cross-references. Where those do not settle it, it reports the number rather than guess.
 
-A step whose scenario is not exported becomes an `unresolved_reference` row in `errors.csv`, naming the scenario and version to ask for. Version `-1` means "the latest". It is followed only when the export holds one version of that scenario. With several versions it is reported, because the export does not say which one is the latest. `knowledge/kb/odi` has one such row: its `Test Load Plan` runs scenario `TEST_PACKAGE` version `001`, which the public sample does not include. That is why the phase-1 ODI group is a mapping, not a load plan (decision D74).
+A step whose scenario is not exported becomes an `unresolved_reference` row in `errors.csv`, naming the scenario and version to ask for. Version `-1` means "the latest". It is followed only when the export holds one version of that scenario. With several versions it is reported, because the export does not say which one is the latest. `knowledge/csv/odi` has one such row: its `Test Load Plan` runs scenario `TEST_PACKAGE` version `001`, which the public sample does not include. That is why the phase-1 ODI group is a mapping, not a load plan (decision D74).
 
 Other files (such as `LICENSE`) are skipped and listed in the manifest.
 
@@ -122,21 +124,21 @@ Other files (such as `LICENSE`) are skipped and listed in the manifest.
 Run from the project root:
 
 ```bash
-java -jar build/inf2py-infa.jar extract knowledge/estates/infa
-java -jar build/inf2py-odi.jar  extract knowledge/estates/odi
+java -jar build/inf2py-infa.jar extract knowledge/raw-inputs/infa
+java -jar build/inf2py-odi.jar  extract knowledge/raw-inputs/odi
 ```
 
-The Knowledge Base is written to `knowledge/kb/<tool>/` (git-ignored). Options:
+The Knowledge Base is written to `knowledge/csv/<tool>/` (git-ignored). Options:
 
 | Option | Meaning |
 |---|---|
-| `--out <folder>` | write somewhere else than `knowledge/kb/<tool>/`; refused if the folder is inside the estate |
+| `--out <folder>` | write somewhere else than `knowledge/csv/<tool>/`; refused if the folder is inside the estate |
 | `--timestamp <value>` | the time written in `manifest.csv`; give a fixed value to get byte-identical reruns |
 
 The command prints one summary line, for example:
 
 ```
-extract infa-sample: read 2 files, skipped 1, 1451 rows, 4 not-read rows, 7 errors -> knowledge/kb/infa
+extract infa-sample: read 2 files, skipped 1, 1451 rows, 4 not-read rows, 7 errors -> knowledge/csv/infa
 ```
 
 Exit codes:
@@ -152,12 +154,12 @@ Rerunning `extract` into the same folder replaces its own files and leaves anyth
 For large exports, give Java more memory, as each file is read whole:
 
 ```bash
-java -Xmx4g -jar build/inf2py-infa.jar extract knowledge/estates/<tool>
+java -Xmx4g -jar build/inf2py-infa.jar extract knowledge/raw-inputs/<tool>
 ```
 
 ## Step 3: read what was extracted
 
-Start with these files in `knowledge/kb/<tool>/`:
+Start with these files in `knowledge/csv/<tool>/`:
 
 | File | What it tells you |
 |---|---|
@@ -174,11 +176,11 @@ Credentials and cipher text are never written: the value is left empty and the r
 
 ## Step 4: query it with SQL
 
-Nobody queries the CSV files. `tools/kb.py` loads a Knowledge Base or a slice into a SQLite database beside its folder and runs one read-only `SELECT`:
+Nobody queries the CSV files. `tools/kb.py` loads a Knowledge Base or a slice into a SQLite database (`knowledge/kb/<tool>.sqlite`, or beside the slice) and runs one read-only `SELECT`:
 
 ```bash
-python tools/kb.py sql knowledge/kb/infa "SELECT name, rows FROM kb_tables WHERE rows > 0" --step 1
-python tools/kb.py sql knowledge/kb/infa "SELECT column_name, meaning, ref_table, note FROM schema WHERE table_name = 'column_lineage'" --step 1
+python tools/kb.py sql knowledge/csv/infa "SELECT name, rows FROM kb_tables WHERE rows > 0" --step 1
+python tools/kb.py sql knowledge/csv/infa "SELECT column_name, meaning, ref_table, note FROM schema WHERE table_name = 'column_lineage'" --step 1
 python tools/kb.py sql infa/wf-nightly-sales/slice/5 "SELECT hop, from_object_id, expression FROM column_lineage WHERE target_column_id = 'infa::tcol::SALES_DW.DIM_CUSTOMER.EMAIL' ORDER BY CAST(hop AS INTEGER)"
 ```
 
@@ -195,8 +197,8 @@ The jars still write and read the CSV files (the gates and `slice` do); their `f
 Each agent step works on a **slice**: only the group's rows, cut into units of work with one packet each. The group is the mappings listed in `<tool>/<group>/data/group.csv` (one column, `mapping_id`).
 
 ```bash
-java -jar build/inf2py-infa.jar slice knowledge/kb/infa --step 2 --group infa/wf-nightly-sales
-java -jar build/inf2py-odi.jar  slice knowledge/kb/odi  --step 2 --group odi/account-d
+java -jar build/inf2py-infa.jar slice knowledge/csv/infa --step 2 --group infa/wf-nightly-sales
+java -jar build/inf2py-odi.jar  slice knowledge/csv/odi  --step 2 --group odi/account-d
 ```
 
 This writes `<tool>/<group>/slice/<step>/`: the Knowledge Base's tables with the group's rows only, `group_members.csv` (why each object is in), `units.csv` and `packets/0001.txt`, ... (everything about one unit, each fact with its citation, at most 100,000 characters; `--packet-limit` changes it). Step 4's slice (`--step 4 --r12-list <tool>/<group>/data/r12-list.csv`) holds the R12 columns the group reads; `hcm-request` writes the hand-over file from it; `--rows <csv>` takes named rows. Steps 1 to 5 and 6-design can be cut in this version. Re-cutting on unchanged input writes the same bytes. Exit code `3` means a selected row was not found or a packet is over the limit (see the slice's `errors.csv`).
@@ -291,7 +293,7 @@ Without sub-agents, Mary does the deep pass herself; the gates are the same eith
 
 A step does not pass while one of its questions is open. Answers are recorded in `inputs/answers/<output>.answers.md`, only from what a person says.
 
-The test runs are in `infa/wf-nightly-sales/` and `odi/account-d/` (the two phase-1 groups, on public samples) and `infa/job-d/` (a hand-made export on R12 HR tables). Their HCM mappings in `inputs/hcm/` are test data made before the HCM step moved out; links inside them to `knowledge/estates/hcm/` no longer lead anywhere. Every answer and confirmation in them is test data, marked `TEST`.
+The test runs are in `infa/wf-nightly-sales/` and `odi/account-d/` (the two phase-1 groups, on public samples) and `infa/job-d/` (a hand-made export on R12 HR tables). Their HCM mappings in `inputs/hcm/` are test data made before the HCM step moved out; links inside them to `knowledge/raw-inputs/hcm/` no longer lead anywhere. Every answer and confirmation in them is test data, marked `TEST`.
 
 ## Step 7: confirm the extractor (once per estate type)
 
@@ -308,10 +310,11 @@ Each report compares the export with the Knowledge Base object type by object ty
 |---|---|
 | `src/main/java/inf2py/` | the jars' source |
 | `src/test/java/inf2py/`, `src/test/fixtures/` | tests and small hand-made test exports |
-| `knowledge/estates/` | the licensed sample exports and the hand-made fixture `infa-r12-fixture` (test data; see `knowledge/estates/README.md`) |
+| `knowledge/raw-inputs/` | the licensed sample exports and the hand-made fixture `infa-r12-fixture` (test data; see `knowledge/raw-inputs/README.md`) |
 | `skills/`, `.agents/skills/`, `_bmad/custom/` | the agent workflows (edited in `skills/` only), their copies for Copilot, the agents' menus |
 | `infa/`, `odi/` | each tool team's groups, step by step (slices git-ignored) |
-| `knowledge/kb/` | Knowledge Bases written by `extract` (git-ignored) |
+| `knowledge/csv/`, `knowledge/kb/` | the CSV tables `extract` writes, and the databases `kb.py` loads from them (git-ignored) |
+| `docs/workflow-to-execute.md` | the commands to run, step by step, from raw files to Knowledge Base |
 | `tools/` | `kb.py`: the SQLite database and `sql`; its tests |
 | `docs/reference/` | the design note for the R12 to Fusion HCM mapping, which the HCM project follows |
 | `Documents/planning-artifacts/` | the current plan: brief, PRD, architecture, epics; `hcm-carve-out/` is the plan for the HCM project |

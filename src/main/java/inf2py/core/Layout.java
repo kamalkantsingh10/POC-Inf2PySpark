@@ -4,8 +4,9 @@ package inf2py.core;
  * Where every file lives (decisions D116, D129). The project root holds what is collected and built once, and one
  * folder per team for the work that goes on group by group:
  * <pre>
- *   knowledge/estates/infa/, odi/        every raw export file of the tool, as handed over
- *   knowledge/kb/infa/, odi/             the Knowledge Base of each tool, written by extract
+ *   knowledge/raw-inputs/infa/, odi/        every raw export file of the tool, as handed over
+ *   knowledge/csv/infa/, odi/             the CSV tables of each tool, written by extract
+ *   knowledge/kb/infa.sqlite, odi.sqlite the Knowledge Base of each tool, loaded from them by tools/kb.py
  *   infa/&lt;group&gt;/, odi/&lt;group&gt;/         one group folder per group of the tool
  * </pre>
  * A group folder of a tool; the documents people read are at the top:
@@ -28,8 +29,9 @@ package inf2py.core;
 public final class Layout {
 
     public static final String KNOWLEDGE = "knowledge/";
-    public static final String ESTATES = KNOWLEDGE + "estates/";
-    public static final String KB = KNOWLEDGE + "kb/";
+    public static final String ESTATES = KNOWLEDGE + "raw-inputs/";
+    /** The CSV tables of each Knowledge Base; tools/kb.py loads them into knowledge/kb/&lt;tool&gt;.sqlite. */
+    public static final String KB = KNOWLEDGE + "csv/";
     public static final String DATA = "data/";
     public static final String PARTS = "parts/";
     public static final String QUESTIONS = "questions/";

@@ -45,7 +45,7 @@ public final class InfaExtractTest {
 
     public void testSampleEstateWritesTablesAndSummary() throws Exception {
         Path out = Paths2.temp("ext").resolve("infa-sample");
-        Paths2.Run run = Paths2.jar("inf2py-infa", Paths2.root(), "extract", "knowledge/estates/infa/infa-sample", "--out",
+        Paths2.Run run = Paths2.jar("inf2py-infa", Paths2.root(), "extract", "knowledge/raw-inputs/infa/infa-sample", "--out",
                 out.toString());
         Check.equal(3, run.exit, "infa-sample has errors (the Union ports below)\n" + run.err);
         List<String> errors = new ArrayList<>();
@@ -153,7 +153,7 @@ public final class InfaExtractTest {
         Path foreign = dir.resolve("foreign");
         Files.createDirectories(foreign);
         Files.writeString(foreign.resolve("keep.txt"), "mine");
-        Paths2.Run run = Paths2.jar("inf2py-infa", Paths2.root(), "extract", "knowledge/estates/infa/infa-sample", "--out", foreign.toString());
+        Paths2.Run run = Paths2.jar("inf2py-infa", Paths2.root(), "extract", "knowledge/raw-inputs/infa/infa-sample", "--out", foreign.toString());
         Check.equal(2, run.exit, "a foreign output folder is refused");
         Check.equal(List.of("keep.txt"), List.of(foreign.toFile().list()), "and left untouched");
         Path upper = dir.resolve("Bad_Name");
@@ -161,7 +161,7 @@ public final class InfaExtractTest {
         Check.equal(2, Paths2.jar("inf2py-infa", Paths2.root(), "extract", upper.toString()).exit, "a badly named estate");
         Check.equal(2, Paths2.jar("inf2py-infa", Paths2.root(), "extract", dir.resolve("missing").toString()).exit,
                 "a missing estate");
-        Check.equal(2, Paths2.jar("inf2py-infa", Paths2.root(), "extract", "knowledge/estates/infa/infa-sample", "--bogus", "x").exit,
+        Check.equal(2, Paths2.jar("inf2py-infa", Paths2.root(), "extract", "knowledge/raw-inputs/infa/infa-sample", "--bogus", "x").exit,
                 "an unknown option");
         Check.equal(2, Paths2.jar("inf2py-infa", Paths2.root(), "extract").exit, "no estate");
     }

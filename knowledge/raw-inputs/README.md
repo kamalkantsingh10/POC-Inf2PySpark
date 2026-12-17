@@ -1,6 +1,6 @@
 # The raw files (test data)
 
-Public sample exports used to build and test the jar and the agent workflows. **Test data only**: none of it comes from our own systems. `infa/` holds every PowerCenter file, `odi/` every ODI file. Each of `infa/` and `odi/` is extracted as one whole into `knowledge/kb/infa` and `knowledge/kb/odi`; the sub-folders below only record where the files came from.
+Public sample exports used to build and test the jar and the agent workflows. **Test data only**: none of it comes from our own systems. `infa/` holds every PowerCenter file, `odi/` every ODI file. Each of `infa/` and `odi/` is extracted as one whole into `knowledge/csv/infa` and `knowledge/csv/odi`; the sub-folders below only record where the files came from.
 
 | Folder | Tool | Source | Commit | Licence | Contents |
 |---|---|---|---|---|---|

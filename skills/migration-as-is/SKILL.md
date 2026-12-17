@@ -25,7 +25,7 @@ In `<tool>/<group>/`:
 ### 1. Check and cut
 
 1. `java -jar build/inf2py-common.jar gate --check 3 <tool>/<group>`. Stop if it does not exit `0`. (The HCM mapping need not be back: the as-is needs nothing from Fusion.)
-2. `java -jar build/<tool jar>.jar slice knowledge/kb/<tool> --step 5 --group <tool>/<group>`. One unit per mapping (a reusable mapping is a unit too), then one per workflow, worklet, ODI package or load plan.
+2. `java -jar build/<tool jar>.jar slice knowledge/csv/<tool> --step 5 --group <tool>/<group>`. One unit per mapping (a reusable mapping is a unit too), then one per workflow, worklet, ODI package or load plan.
 3. Read the schema and the `units` table of `slice/5` (conventions, sections 4 and 5a), and `checks/as-is.progress.csv` if it exists.
 
 With sub-agents, give each unit to `migration-as-is-unit` (it writes that unit's part and returns the rows left out, design flags and questions), then to `migration-quote-check`; check what they return, and write `data/as-is-not-described.csv` and the questions yourself.

@@ -11,9 +11,9 @@ Counts per class: **raw**, `<Object class=…>` occurrences counted in the raw t
 
 ## odi-sample
 
-Command: `java -jar build/inf2py-odi.jar extract knowledge/estates/odi` → exit code 3.
+Command: `java -jar build/inf2py-odi.jar extract knowledge/raw-inputs/odi` → exit code 3.
 
-> extract odi-sample: read 27 files, skipped 1, 10051 rows, 1 not-read rows, 6 errors -> knowledge/kb/odi
+> extract odi-sample: read 27 files, skipped 1, 10051 rows, 1 not-read rows, 6 errors -> knowledge/csv/odi
 
 | Class | Table | Raw | Found | Written | Merged | Difference | Explanation |
 |---|---|---|---|---|---|---|---|
@@ -73,7 +73,7 @@ Each is a sequence an expression uses that the export does not hold: its definit
 
 Command: `java -jar build/inf2py-odi.jar extract ~/etl-corpus/checkmate-odi` → exit code 3.
 
-> extract checkmate-odi: read 197 files, skipped 78, 41816 rows, 38 not-read rows, 3899 errors -> knowledge/kb/checkmate-odi
+> extract checkmate-odi: read 197 files, skipped 78, 41816 rows, 38 not-read rows, 3899 errors -> knowledge/csv/checkmate-odi
 
 | Class | Table | Raw | Found | Written | Merged | Difference | Explanation |
 |---|---|---|---|---|---|---|---|

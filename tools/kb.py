@@ -4,9 +4,10 @@
     python tools/kb.py load <folder>
     python tools/kb.py sql  <folder> "<one SELECT>" [--limit <n>] [--full] [--step 1]
 
-<folder> is a Knowledge Base (knowledge/kb/infa) or a slice (infa/<group>/slice/<step>). Its database is
-the file beside it with the same name: knowledge/kb/infa.sqlite, infa/<group>/slice/5.sqlite. It is never
-inside the folder, because a gate fingerprints every file of a slice.
+<folder> is a Knowledge Base (knowledge/csv/infa) or a slice (infa/<group>/slice/<step>). The
+database of knowledge/csv/<tool> is knowledge/kb/<tool>.sqlite. The database of a slice is the file beside
+it with the same name, infa/<group>/slice/5.sqlite: never inside, because a gate fingerprints every file of
+a slice.
 
 The jars write the CSV files and the gates read them; a query reads only the database. sql loads the
 database by itself when it is missing or no longer matches the CSV files.
@@ -73,7 +74,7 @@ def read_csv(path):
 
 
 class Folder:
-    """A Knowledge Base or slice folder, and the database beside it."""
+    """A Knowledge Base or slice folder, and its database."""
 
     def __init__(self, path):
         self.path = os.path.normpath(path)
@@ -83,6 +84,9 @@ class Folder:
                        "tool jar: extract for a Knowledge Base, slice for a slice" % path)
         self.manifest = read_csv(self.file("manifest"))[1]
         self.is_slice = any(row[0] == "slice" for row in self.manifest)
+        parent, name = os.path.split(os.path.abspath(self.path))
+        if not self.is_slice and os.path.basename(parent) == "csv":  # knowledge/csv/<tool>
+            self.database = os.path.join(os.path.dirname(parent), "kb", name + ".sqlite")
         group = os.path.dirname(os.path.dirname(os.path.abspath(self.path)))
         mapping = os.path.join(group, "inputs", "hcm", "mapping.csv")
         self.mapping = mapping if self.is_slice and os.path.isfile(mapping) else None
@@ -116,6 +120,7 @@ class Folder:
 def load(folder):
     """Builds the database beside the old one, then puts it in its place: a failed load leaves the old one."""
     mark = folder.fingerprint()
+    os.makedirs(os.path.dirname(folder.database), exist_ok=True)
     partial = folder.database + ".loading"
     if os.path.exists(partial):
         os.remove(partial)

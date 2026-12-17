@@ -41,7 +41,7 @@ Column by column:
 ### 1. Check and cut
 
 1. `java -jar build/inf2py-common.jar gate --check 1 <tool>/<group>`. Stop if it does not exit `0`.
-2. `java -jar build/<tool jar>.jar slice knowledge/kb/<tool> --step 2 --group <tool>/<group>`
+2. `java -jar build/<tool jar>.jar slice knowledge/csv/<tool> --step 2 --group <tool>/<group>`
 3. Read the schema and the `units` table of `slice/2` (conventions, sections 4 and 5a). One unit per mapping, and one per reusable mapping a mapping uses (its title says "dependency uses_mapping").
 4. Read `checks/handout.progress.csv` if it exists, and continue where it stopped.
 

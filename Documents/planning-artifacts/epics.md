@@ -12,8 +12,9 @@ Numbering starts again at 1. What the first build finished (both extractors, sli
 |---|---|---|
 | 1 | The HCM step is out, and agents query SQLite | FR-28, FR-29, FR-30 |
 | 2 | What is built is proven with people and in Copilot | FR-10, FR-13, FR-14, FR-19, FR-20, FR-26 |
-| 3 | A group has a design, stories, a test plan and a readiness verdict | FR-21, FR-22, FR-27 |
-| 4 | Two groups are PySpark that passes its gates | FR-23 |
+| 3 | The new source tables exist, and the to-be is written on them | FR-20, FR-30, FR-31 |
+| 4 | Two groups are PySpark that loads the final tables | FR-23 |
+| Parked | Design, stories, test plan, readiness check | FR-21, FR-22, FR-27 |
 
 ## Epic 1: The HCM step is out, and agents query SQLite
 
@@ -30,7 +31,7 @@ Numbering starts again at 1. What the first build finished (both extractors, sli
 - `load` and `sql` as in AD-23, with tests.
 - Every workflow uses `sql`; none reads the CSV tables or calls `find`, except as the named fallback.
 
-**1.4 Confirm the target machine, then retire `find`.**
+**1.4 Confirm the target machine, then retire `find`.** Python with `sqlite3` is confirmed by Kamal (2026-12-17); `kb.py` itself has still to be run there.
 - Given the target machine, when `python -c "import sqlite3"` and `python tools/kb.py sql` on a slice are run there, then both work, on Windows too if that is what it is.
 - Then `find` is removed from the three jars with its tests and the fallback line in the conventions.
 - If Python is missing, stop and decide again: AD-23 rests on it.
@@ -47,19 +48,19 @@ Numbering starts again at 1. What the first build finished (both extractors, sli
 
 **2.5 Someone who knows the source tool reads an as-is.** Their corrections are recorded. (First half of SM-3.)
 
-## Epic 3: A group is designed and ready to build
+## Epic 3: The new source tables and the to-be
 
-Starts once PRD open question 4 (which source names the code reads) is answered.
+**3.1 Test mappings with different names.** The mappings of `wf-nightly-sales` and `account-d` map every column to itself, so they prove nothing about renaming. Replace them with mappings whose table and column names differ, provided or approved by Kamal.
+**3.2 Create the new source tables:** one definition per new table, from the mapping, with a check that no column the group reads is missing.
+**3.3 Write both to-be documents again** on the new names; gate 5 passes.
 
-**3.1 The design workflow** on Winston's menu: programs, load types, run order, the nine checklist items.
-**3.2 Gate 6-design:** every mapping is in a program; no target is loaded by two; every checklist item is settled or not applicable with a reason.
-**3.3 The stories and test plan workflow** on John's menu, and gate 6-stories: every design item has a story; every target column is in exactly one story; every filter, branch, unmatched lookup and update path has a test case.
-**3.4 The readiness check:** the jar's half (records, questions, citations) and John's half (could a developer build it without asking?).
-**3.5 Take both groups through 6a.**
+## Epic 4: PySpark
 
-## Epic 4: Two groups are PySpark
-
-**4.1 The implement workflow** on Amelia's menu: one story at a time, each block citing its rows, with a ledger row per target column.
-**4.2 Gate 7:** code, markers and ledger agree; the last story also accounts for every transformation of the group.
+**4.1 The implement workflow** on Amelia's menu: one target table at a time from the to-be, each block citing its rows, with a ledger row per target column.
+**4.2 Gate 7:** code, markers and ledger agree; every target column is filled; only new source names are read; every transformation of the group is accounted for.
 **4.3 Review the code** against the rows and the to-be, and audit the group.
 **4.4 Take both groups to PySpark and close phase 1** (SM-2, SM-3).
+
+## Parked
+
+The design workflow and gate, stories and test plan, and the readiness check (the former epic 3).

@@ -10,7 +10,7 @@ public final class ConfirmTest {
     public void testRawCountsEqualParserCountsAndEveryDifferenceIsZero() throws Exception {
         for (String estate : List.of("infa-sample", "infa-sample-2")) {
             Path kb = InfaSharedLayerTest.kb(estate, 3);
-            Map<String, Integer> raw = ConfirmReport.rawCounts(Paths2.root().resolve("knowledge/estates/infa/" + estate));
+            Map<String, Integer> raw = ConfirmReport.rawCounts(Paths2.root().resolve("knowledge/raw-inputs/infa/" + estate));
             Map<String, Integer> foundByTag = new java.util.TreeMap<>();
             for (String[] row : ConfirmReport.rows(kb, "coverage")) {
                 if (row[0].equals("prm parameter")) {
@@ -29,7 +29,7 @@ public final class ConfirmTest {
             Path a = Paths2.temp("rerun").resolve(estate);
             Path b = Paths2.temp("rerun").resolve(estate);
             for (Path out : List.of(a, b)) {
-                Paths2.jar("inf2py-infa", Paths2.root(), "extract", "knowledge/estates/infa/" + estate, "--out", out.toString(), "--timestamp", "T");
+                Paths2.jar("inf2py-infa", Paths2.root(), "extract", "knowledge/raw-inputs/infa/" + estate, "--out", out.toString(), "--timestamp", "T");
             }
             Check.equal(List.of(), ConfirmReport.compare(a, b), estate + ": two runs give byte-identical files");
             Check.that(ConfirmReport.count(a) > 40, estate + ": files compared");
@@ -40,16 +40,16 @@ public final class ConfirmTest {
     public void testRerunIntoTheSameFolder() throws Exception {
         Path a = Paths2.temp("rerun").resolve("infa-sample");
         Path b = Paths2.temp("rerun").resolve("infa-sample");
-        Paths2.jar("inf2py-infa", Paths2.root(), "extract", "knowledge/estates/infa/infa-sample", "--out", a.toString(), "--timestamp", "T");
-        Paths2.jar("inf2py-infa", Paths2.root(), "extract", "knowledge/estates/infa/infa-sample", "--out", a.toString(), "--timestamp", "T");
-        Paths2.jar("inf2py-infa", Paths2.root(), "extract", "knowledge/estates/infa/infa-sample", "--out", b.toString(), "--timestamp", "T");
+        Paths2.jar("inf2py-infa", Paths2.root(), "extract", "knowledge/raw-inputs/infa/infa-sample", "--out", a.toString(), "--timestamp", "T");
+        Paths2.jar("inf2py-infa", Paths2.root(), "extract", "knowledge/raw-inputs/infa/infa-sample", "--out", a.toString(), "--timestamp", "T");
+        Paths2.jar("inf2py-infa", Paths2.root(), "extract", "knowledge/raw-inputs/infa/infa-sample", "--out", b.toString(), "--timestamp", "T");
         Check.equal(List.of(), ConfirmReport.compare(a, b), "extracting twice into one folder equals extracting once");
     }
 
     /** Story 2.5: the ODI raw counts (text scan) equal the reader's counts, class by class. */
     public void testOdiRawCountsEqualReaderCounts() throws Exception {
         Path kb = OdiExtractTest.sample();
-        Map<String, Integer> raw = ConfirmReport.rawOdiCounts(Paths2.root().resolve("knowledge/estates/odi/odi-sample"));
+        Map<String, Integer> raw = ConfirmReport.rawOdiCounts(Paths2.root().resolve("knowledge/raw-inputs/odi/odi-sample"));
         Map<String, Integer> found = new java.util.TreeMap<>();
         for (String[] row : ConfirmReport.rows(kb, "coverage")) {
             found.put(row[0], Integer.valueOf(row[2]));

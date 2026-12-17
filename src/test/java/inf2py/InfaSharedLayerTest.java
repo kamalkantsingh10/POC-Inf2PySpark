@@ -16,7 +16,7 @@ public final class InfaSharedLayerTest {
 
     static Path kb(String estate, int exit) throws Exception {
         if (!KBS.containsKey(estate)) {
-            Path folder = estate.startsWith("infa-sample") ? Paths2.root().resolve("knowledge/estates/infa/" + estate)
+            Path folder = estate.startsWith("infa-sample") ? Paths2.root().resolve("knowledge/raw-inputs/infa/" + estate)
                     : InfaExtractTest.fixture(estate);
             KBS.put(estate, InfaExtractTest.extract(folder, exit));
         }

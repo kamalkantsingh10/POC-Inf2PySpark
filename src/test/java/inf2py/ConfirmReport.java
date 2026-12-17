@@ -42,14 +42,14 @@ public final class ConfirmReport {
                 .append("**written** + **merged**, the rows in the Knowledge Base plus the identical repeats written once (build decision D17).\n\n");
         boolean allExplained = true;
         for (String estate : estates) {
-            Path source = Paths2.root().resolve("knowledge/estates/infa/" + estate);
+            Path source = Paths2.root().resolve("knowledge/raw-inputs/infa/" + estate);
             Path a = Paths2.temp("confirm").resolve(estate);
             Path b = Paths2.temp("confirm").resolve(estate);
             Paths2.Run run = Paths2.jar("inf2py-infa", Paths2.root(), "extract", source.toString(), "--out", a.toString(), "--timestamp", stamp);
             Paths2.jar("inf2py-infa", Paths2.root(), "extract", source.toString(), "--out", b.toString(), "--timestamp", stamp);
             md.append("## ").append(estate).append("\n\n");
-            md.append("Command: `java -jar build/inf2py-infa.jar extract knowledge/estates/infa/").append(estate).append("` → exit code ")
-                    .append(run.exit).append(".\n\n> ").append(run.out.trim().replace(a.toString(), "knowledge/kb/" + estate)).append("\n\n");
+            md.append("Command: `java -jar build/inf2py-infa.jar extract knowledge/raw-inputs/infa/").append(estate).append("` → exit code ")
+                    .append(run.exit).append(".\n\n> ").append(run.out.trim().replace(a.toString(), "knowledge/csv/" + estate)).append("\n\n");
             Map<String, Integer> raw = rawCounts(source);
             md.append("| Object type | Table | Raw | Found | Written | Merged | Difference | Explanation |\n|---|---|---|---|---|---|---|---|\n");
             for (String[] row : rows(a, "coverage")) {
@@ -167,7 +167,7 @@ public final class ConfirmReport {
         boolean ok = true;
         Path corpus = java.nio.file.Paths.get(System.getProperty("user.home"), "etl-corpus", "checkmate-odi");
         List<Path> estates = new ArrayList<>();
-        estates.add(Paths2.root().resolve("knowledge/estates/odi/odi-sample"));
+        estates.add(Paths2.root().resolve("knowledge/raw-inputs/odi/odi-sample"));
         if (Files.isDirectory(corpus)) {
             estates.add(corpus);
         }
@@ -179,9 +179,9 @@ public final class ConfirmReport {
             Paths2.Run run = Paths2.jar("inf2py-odi", Paths2.root(), "extract", source.toString(), "--out", a.toString(), "--timestamp", stamp);
             Paths2.jar("inf2py-odi", Paths2.root(), "extract", source.toString(), "--out", b.toString(), "--timestamp", stamp);
             md.append("## ").append(name).append(isCorpus ? " (wider test corpus, `~/etl-corpus/`, no licence: counts and class names only)" : "").append("\n\n");
-            md.append("Command: `java -jar build/inf2py-odi.jar extract ").append(isCorpus ? "~/etl-corpus/" + name : "knowledge/estates/odi/" + name)
+            md.append("Command: `java -jar build/inf2py-odi.jar extract ").append(isCorpus ? "~/etl-corpus/" + name : "knowledge/raw-inputs/odi/" + name)
                     .append("` → exit code ").append(run.exit).append(".\n\n> ")
-                    .append(run.out.trim().replace(a.toString(), "knowledge/kb/" + name).replace(source.toString(), name)).append("\n\n");
+                    .append(run.out.trim().replace(a.toString(), "knowledge/csv/" + name).replace(source.toString(), name)).append("\n\n");
             Map<String, Integer> raw = rawOdiCounts(source);
             Map<String, Integer> listed = new TreeMap<>();
             for (String[] u : rows(a, "unparsed")) {

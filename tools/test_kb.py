@@ -1,6 +1,7 @@
 """Tests of tools/kb.py on a small hand-made slice. Run: python3 tools/test_kb.py"""
 import csv
 import os
+import shutil
 import sqlite3
 import subprocess
 import sys
@@ -92,6 +93,15 @@ class KbTest(unittest.TestCase):
         write(os.path.join(self.slice, "manifest.csv"), ["entry", "name", "value"], ["estate", "", "infa"])
         self.assertEqual(2, self.sql("SELECT 1")[0])
         self.assertEqual(0, self.sql("SELECT 1", "--step", "1")[0])
+
+    def test_the_database_of_a_knowledge_base_is_in_the_kb_folder(self):
+        knowledge = os.path.join(os.path.dirname(os.path.dirname(self.group)), "knowledge")
+        folder = os.path.join(knowledge, "csv", "infa")
+        shutil.copytree(self.slice, folder)
+        write(os.path.join(folder, "manifest.csv"), ["entry", "name", "value"], ["estate", "", "infa"])
+        self.assertEqual(0, self.run_kb("load", folder)[0])
+        self.assertTrue(os.path.isfile(os.path.join(knowledge, "kb", "infa.sqlite")))
+        self.assertEqual(["infa"], os.listdir(os.path.join(knowledge, "csv")))
 
     def test_a_failed_load_leaves_the_old_database(self):
         self.sql("SELECT 1")

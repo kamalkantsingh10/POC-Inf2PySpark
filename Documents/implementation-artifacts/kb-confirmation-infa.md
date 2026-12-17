@@ -11,9 +11,9 @@ Three counts are compared per object type: **raw**, a plain text count of `<TAG`
 
 ## infa-sample
 
-Command: `java -jar build/inf2py-infa.jar extract knowledge/estates/infa` → exit code 3.
+Command: `java -jar build/inf2py-infa.jar extract knowledge/raw-inputs/infa` → exit code 3.
 
-> extract infa-sample: read 2 files, skipped 1, 1451 rows, 4 not-read rows, 7 errors -> knowledge/kb/infa
+> extract infa-sample: read 2 files, skipped 1, 1451 rows, 4 not-read rows, 7 errors -> knowledge/csv/infa
 
 | Object type | Table | Raw | Found | Written | Merged | Difference | Explanation |
 |---|---|---|---|---|---|---|---|
@@ -77,9 +77,9 @@ Comments and lines that are not `name=value` hold no data the export defines; th
 
 ## infa-sample-2
 
-Command: `java -jar build/inf2py-infa.jar extract knowledge/estates/infa` → exit code 3.
+Command: `java -jar build/inf2py-infa.jar extract knowledge/raw-inputs/infa` → exit code 3.
 
-> extract infa-sample-2: read 9 files, skipped 0, 1630 rows, 21 not-read rows, 15 errors -> knowledge/kb/infa
+> extract infa-sample-2: read 9 files, skipped 0, 1630 rows, 21 not-read rows, 15 errors -> knowledge/csv/infa
 
 | Object type | Table | Raw | Found | Written | Merged | Difference | Explanation |
 |---|---|---|---|---|---|---|---|

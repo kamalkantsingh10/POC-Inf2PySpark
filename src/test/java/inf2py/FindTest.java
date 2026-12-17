@@ -90,7 +90,7 @@ public final class FindTest {
         Check.equal(2, find(kb, "sources").exit, "no filter");
         Check.equal(2, find(kb, "sources", "--id", "a", "--name", "b").exit, "two filters");
         Check.equal(2, find(kb, "sources", "--where", "name").exit, "--where without =");
-        Check.equal(2, find(Paths2.root().resolve("knowledge/estates"), "sources", "--id", "x").exit, "not a Knowledge Base folder");
+        Check.equal(2, find(Paths2.root().resolve("knowledge/raw-inputs"), "sources", "--id", "x").exit, "not a Knowledge Base folder");
         Check.equal("", find(kb, "nosuch", "--id", "x").out, "nothing on standard output on a usage error");
     }
 }

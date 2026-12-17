@@ -12,25 +12,22 @@ It follows `brief.md`. Requirement numbers are those of the first PRD, so that c
 
 ```mermaid
 flowchart LR
-    X["0 · Export, extract, load<br/>once per tool"] --> DB[("Knowledge Base<br/>SQLite")]
-    DB --> S1["1 · Group"] --> S2["2 · Handout<br/>+ R12 list"] --> S3{{"3 · Owner confirms"}}
-    S3 --> AS["5 · As-is"]
-    S3 -- "r12-columns.csv" --> H["4 · HCM project<br/>(outside)"]
-    H -- "mapping.csv" --> TB["5 · To-be"]
-    AS --> TB --> S6["6 · Design, stories,<br/>test plan"] --> S6a{{"6a · Ready?"}} --> S7["7 · PySpark"]
+    X["Informatica and ODI exports"] --> K["1 · Knowledge Bases"]
+    K --> D["Group, handout,<br/>as-is"]
+    M["Mapping we provide<br/>old names to new"] --> N["2 · New source tables"]
+    D --> T["3 · To-be"]
+    N --> T --> C["4 · PySpark"] --> F["Final tables"]
 ```
 
-| Step | Who | What comes out | Closes when | State |
-|---|---|---|---|---|
-| 0 Extract and load | Operator, jar, `kb.py` | One Knowledge Base per tool, as a SQLite database | Every extraction error is explained | Built |
-| 1 Group | Developers choose, Mary records | `groups.md` | Gate 1 | Built |
-| 2 Handout | Mary | `handout.md`, `source-to-target.csv`, the R12 list | Gate 2 | Built |
-| 3 Confirm | Group owner, Mary records | Confirmations, verdicts on findings | Gate 3 | Built |
-| 4 HCM mapping | **The HCM project** | `inputs/hcm/mapping.csv` | The file is copied in | Hand-over built |
-| 5 As-is, to-be | Winston | `as-is.md`, `to-be.md` | Gate 5 | Built |
-| 6 Design, stories, test plan | Winston, John | `design.md`, stories, test plan | Gates 6-design, 6-stories | To build |
-| 6a Readiness | Jar, John | PASS, CONCERNS or FAIL | Gate 6a | To build |
-| 7 Implement | Amelia | PySpark and a column ledger | Gate 7 per story | To build |
+| Step | What comes out | Closes when | State |
+|---|---|---|---|
+| 1 Knowledge Base | One per tool, as a SQLite database; then per group `handout.md` and `as-is.md` | Extraction errors are explained; gates 1, 2, 3 | Built |
+| 1f, 2f Source table list | `source-tables.csv`, `source-columns.csv` per tool | Every piece of SQL is read and no question is open | Designed (FR-32) |
+| 2 New source tables | `inputs/hcm/mapping.csv` (provided) and the definitions of the new source tables | Every source column the group reads has a row, and every new column is in a table definition | Mapping input built; table definitions to build |
+| 3 To-be | `to-be.md`, one rule per target column, on the new names | Gate 5 | Built |
+| 4 PySpark | Code that reads the new tables and loads the final tables, and a column ledger | Gate 7 | To build |
+
+Gates and slices keep their old numbers (1, 2, 3, 5, 7) so that code and records stay valid. The old steps 6 (design, stories, test plan) and 6a (readiness) are parked.
 
 The Operator starts each step by hand; starting the next is the approval of the last. Deploying (8) and testing against data (9) come after phase 1.
 
@@ -58,6 +55,16 @@ The Operator starts each step by hand; starting the next is the approval of the 
   - A query is one `SELECT`. Nothing can be changed through it.
   - A row identifier prints as a citation ready to copy, and the full row count is always given.
   - Agents read the schema from the database before their first query, and never open the CSV files.
+
+### The source table list (to build)
+
+- **FR-32: Every source table, with its columns and what reads it.** One list per tool, made from the Knowledge Base in one step (1f for Informatica, 2f for ODI). It is what the old-to-new mapping of step 2 is filled in from. Design: architecture AD-25.
+  - The whole step is one item on the menu of a new agent, copied from Mary. The user chooses it, names the tool and answers questions; the user runs no command.
+  - A script takes the tables the mappings read from the dependency records, which come from the mapping XML, and the tables of lookups.
+  - An agent reads every SQL override, lookup query, filter, join, pre and post SQL and procedure call, because a table can be named only there. Each table it records has a quote from the SQL.
+  - A script checks that nothing was left unread, made up or dropped before the list is written.
+  - What the export does not settle (a name filled in at run time, a procedure without its code) is an open question, and the list is not complete until it is answered.
+  - The list says where each table was found, and which tables our own mappings also load.
 
 ### Slices, workflows, gates
 
@@ -87,12 +94,18 @@ The Operator starts each step by hand; starting the next is the approval of the 
 - **FR-19 (built).** The as-is describes everything the group does, so that a developer never opens Informatica or ODI. It does not wait for the HCM mapping.
 - **FR-20 (built).** The to-be gives each target column one rule, written on the Fusion columns the HCM mapping ends on, beside the expression it replaces.
 
-### Steps 6 and 7 (to build)
+### The new source tables (to build)
+
+- **FR-31.** From the mapping, one table definition per new source table, with every new column the group reads. A column whose data type is not given is an open question.
+
+### PySpark (to build), and what is parked
+
+FR-21, FR-22 and FR-27 are parked. FR-23 works from the to-be, one target table at a time, not from stories. What the design would have settled and the code cannot do without (load type, surrogate keys, history, run order) comes from the export; where the export does not say, it is an open question.
 
 - **FR-21.** The design: which PySpark programs, how each table is loaded, the run order, and each item of the design checklist settled or marked not applicable. The checklist: incremental loads and Fusion-side deletes; orchestration; parameters and environments; surrogate keys; slowly changing dimensions and merges; logging and rejects; safe reruns; lookup code translation; libraries.
 - **FR-22.** User stories from the design. A test case for every filter, every branch of a condition, every lookup with no match and every update path.
 - **FR-27.** The readiness check: could a developer implement every story without asking or guessing anything?
-- **FR-23.** PySpark, one story at a time, with a ledger row per target column: the original expression, the code that implements it, and the row it cites.
+- **FR-23.** PySpark, one target table at a time, with a ledger row per target column: the original expression, the code that implements it, and the row it cites.
 
 ## 4. Requirements that apply everywhere
 
@@ -115,8 +128,8 @@ The Operator starts each step by hand; starting the next is the approval of the 
 
 ## 6. Open questions
 
-1. **Is Python 3.8+ with `sqlite3` on the target machine?** The first architecture assumed there was none. Without it, agents fall back on the jar's `find`, which cannot join.
-2. **When can the HCM project return a mapping?** The test groups use the one made before the reboot. A real group's to-be waits for a real one.
+1. **Answered 2026-12-17:** the target machine has Python with `sqlite3`. The jar's `find` can be retired.
+2. **When is the real old-to-new mapping provided?** The test groups use the one made before the reboot. A real group's to-be waits for a real one.
 3. **When is a real Informatica and ODI export available, and which group goes first?** Until then everything runs on public samples.
-4. **Does the code read Fusion table and column names, or the files of the HCM extract?** The HCM project may later return a `delivery.csv` that says which file and column holds each one. To settle before step 6 is built.
+4. **Answered 2026-12-17:** the code reads the new source tables, by the table and column names the mapping gives.
 5. **A load-plan group** has never been taken through: it needs a real ODI export.

@@ -29,7 +29,7 @@ public final class OdiExtractTest {
 
     static Path sample() throws Exception {
         if (sample == null) {
-            sample = extract(Paths2.root().resolve("knowledge/estates/odi/odi-sample"), 3);
+            sample = extract(Paths2.root().resolve("knowledge/raw-inputs/odi/odi-sample"), 3);
         }
         return sample;
     }
@@ -45,7 +45,7 @@ public final class OdiExtractTest {
 
     public void testSampleWritesModelsDatastoresColumnsKeysAndSummary() throws Exception {
         Path out = Paths2.temp("odi").resolve("odi-sample");
-        Paths2.Run run = Paths2.jar("inf2py-odi", Paths2.root(), "extract", "knowledge/estates/odi/odi-sample", "--out", out.toString());
+        Paths2.Run run = Paths2.jar("inf2py-odi", Paths2.root(), "extract", "knowledge/raw-inputs/odi/odi-sample", "--out", out.toString());
         Check.equal(3, run.exit, "the ODI sample's errors: lineage breaks and the load plan's missing scenario (below)\n" + run.out + run.err);
         Check.contains(run.out, "read 27 files, skipped 1", "summary counts files read and skipped (LICENSE)");
         Check.contains(run.out, "not-read rows, 32 errors -> " + out, "summary");
@@ -270,7 +270,7 @@ public final class OdiExtractTest {
      */
     public void testMappingCommandsMissingFunctionsAndMismatchedReferencesAreReported() throws Exception {
         Path estate = Paths2.temp("odi-cmd").resolve("odi-sample");
-        Paths2.copyTree(Paths2.root().resolve("knowledge/estates/odi/odi-sample"), estate, p -> true);
+        Paths2.copyTree(Paths2.root().resolve("knowledge/raw-inputs/odi/odi-sample"), estate, p -> true);
         Path file = estate.resolve("project/EDW Loads/mapping/MAP_Load_ACCOUNT_D.xml");
         String xml = new String(java.nio.file.Files.readAllBytes(file), java.nio.charset.StandardCharsets.UTF_8);
         int at = xml.indexOf("<Field name=\"IOwnerMapProp\" type=\"com.sunopsis.sql.DbInt\"><![CDATA[997]]></Field>");
@@ -306,8 +306,8 @@ public final class OdiExtractTest {
     }
 
     public void testRerunIsByteIdentical() throws Exception {
-        Path a = extract(Paths2.root().resolve("knowledge/estates/odi/odi-sample"), 3);
-        Path b = extract(Paths2.root().resolve("knowledge/estates/odi/odi-sample"), 3);
+        Path a = extract(Paths2.root().resolve("knowledge/raw-inputs/odi/odi-sample"), 3);
+        Path b = extract(Paths2.root().resolve("knowledge/raw-inputs/odi/odi-sample"), 3);
         Check.equal(List.of(), ConfirmReport.compare(a, b), "two runs give byte-identical files");
     }
 }

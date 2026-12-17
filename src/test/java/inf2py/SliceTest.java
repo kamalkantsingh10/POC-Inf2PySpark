@@ -45,7 +45,7 @@ public final class SliceTest {
     /** The Knowledge Base of the whole Informatica dump (estate {@code infa}), which the project's groups are cut from. */
     static synchronized Path infaDumpKb() throws Exception {
         if (dumpKb == null) {
-            dumpKb = InfaExtractTest.extract(Paths2.root().resolve("knowledge/estates/infa"), 3);
+            dumpKb = InfaExtractTest.extract(Paths2.root().resolve("knowledge/raw-inputs/infa"), 3);
         }
         return dumpKb;
     }

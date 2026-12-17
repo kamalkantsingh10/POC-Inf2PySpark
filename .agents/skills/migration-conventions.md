@@ -14,8 +14,9 @@ Every migration workflow (`migration-*`) follows this file. Read it once at the 
 
 | Folder | What it is | You may write there |
 |---|---|---|
-| `knowledge/estates/infa/`, `odi/` | Every raw file as handed over: the two tools' exports | **Never** |
-| `knowledge/kb/infa/`, `knowledge/kb/odi/` | The Knowledge Base of each tool, written once by a jar, and its database beside it (`infa.sqlite`, `odi.sqlite`) | **Never** |
+| `knowledge/raw-inputs/infa/`, `odi/` | Every raw file as handed over: the two tools' exports | **Never** |
+| `knowledge/csv/infa/`, `knowledge/csv/odi/` | The CSV tables of each tool's Knowledge Base, written once by a jar | **Never** |
+| `knowledge/kb/` | The database of each Knowledge Base (`infa.sqlite`, `odi.sqlite`), loaded from those tables by `kb.py` | **Never** |
 | `infa/<group>/`, `odi/<group>/` | A group folder of a tool, in the layout below. `<tool>` below means `infa` or `odi` | Only your own step's files, as your workflow lists them |
 | `<tool>/<group>/slice/<step>/` | Your step's slice, written by `slice`, and its database beside it (`slice/<step>.sqlite`), which is what you query | **Never** |
 | `<tool>/<group>/inputs/supplied/` | What the user hands over for the group | **Never** (the user puts files there) |
@@ -51,11 +52,11 @@ When your agent can start sub-agents (see the README), hand one unit at a time t
 
 ## 3. The jars and their commands
 
-Three jars in `build/`. The tool jar is the one that wrote the Knowledge Base: read the `jar` line of `knowledge/kb/<tool>/manifest.csv` (`inf2py-infa` or `inf2py-odi`).
+Three jars in `build/`. The tool jar is the one that wrote the Knowledge Base: read the `jar` line of `knowledge/csv/<tool>/manifest.csv` (`inf2py-infa` or `inf2py-odi`).
 
 | Command | Jar | What it does |
 |---|---|---|
-| `java -jar build/<tool jar>.jar slice knowledge/kb/<tool> --step <step> --group <tool>/<group>` | tool jar | Cuts your step's slice |
+| `java -jar build/<tool jar>.jar slice knowledge/csv/<tool> --step <step> --group <tool>/<group>` | tool jar | Cuts your step's slice |
 | `python tools/kb.py sql <tool>/<group>/slice/<step> "<SELECT>"` | none (Python) | Queries your slice's database (section 5a): prints at most 50 rows and the full count, each row identifier as a ready citation |
 | `java -jar build/inf2py-common.jar gate --check <step> <tool>/<group>` | common | Checks a step's record is valid |
 | `java -jar build/inf2py-common.jar gate <step> <tool>/<group>` | common | Checks your step and records it when it passes |
@@ -91,7 +92,7 @@ Exit code `0` is done with nothing to report, `2` is a wrong command line (read 
 - `hcm_mapping` is the returned HCM mapping, when the group has it: join it on `source_column_id = source_columns.row_id`. Its `citation` column is the `[map:...]` to copy.
 - Every column is text. 50 rows are printed (`--limit <n>`), and a value over 300 characters is cut (`--full` prints it whole): use `--full` before you quote.
 - **No row is not proof that the thing does not exist.** Check the spelling, the letter case, and the tables `errors` and `unparsed`.
-- A whole Knowledge Base (`knowledge/kb/<tool>`) is queried only in step 1, with `--step 1`.
+- A whole Knowledge Base (`knowledge/csv/<tool>`) is queried only in step 1, with `--step 1`.
 - If the command cannot run because there is no Python, tell the Operator; `java -jar build/<tool jar>.jar find <slice folder> <table> --where <column>=<value>` looks rows up one table at a time meanwhile.
 
 ## 6. Writing: parts, CSV companions, citations

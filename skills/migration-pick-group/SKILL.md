@@ -25,13 +25,13 @@ A group name is lower-case letters, digits and hyphens (for example `wf-nightly-
 
 ### 1. Settle the tool
 
-1. Ask which tool (`infa` or `odi`), if the Operator has not said. If `knowledge/kb/<tool>/manifest.csv` does not exist, give the command `java -jar build/<tool jar>.jar extract knowledge/estates/<tool>` and stop.
-2. Read the `jar` line of `knowledge/kb/<tool>/manifest.csv`: it is your tool jar (`inf2py-infa` or `inf2py-odi`).
+1. Ask which tool (`infa` or `odi`), if the Operator has not said. If `knowledge/csv/<tool>/manifest.csv` does not exist, give the command `java -jar build/<tool jar>.jar extract knowledge/raw-inputs/<tool>` and stop.
+2. Read the `jar` line of `knowledge/csv/<tool>/manifest.csv`: it is your tool jar (`inf2py-infa` or `inf2py-odi`).
 3. Query the whole Knowledge Base only as below, with `--step 1`; never open its CSV files.
 
 ### 2. Find the mappings
 
-The Operator names the mappings and the group (for example "pick m_DIM_CUSTOMER and m_FACT_ORDER_DAILY, call it sales-core"). If either is missing, ask for it and wait; do not suggest one. Find each one's Row identifier with `python tools/kb.py sql knowledge/kb/<tool> "SELECT row_id, kind, name, parent_id FROM objects WHERE name = '<mapping name>' COLLATE NOCASE" --step 1`. If a name matches mappings in more than one folder, ask which one is meant; if it matches none, say so. Never take a near match. If no group name was given, ask for one.
+The Operator names the mappings and the group (for example "pick m_DIM_CUSTOMER and m_FACT_ORDER_DAILY, call it sales-core"). If either is missing, ask for it and wait; do not suggest one. Find each one's Row identifier with `python tools/kb.py sql knowledge/csv/<tool> "SELECT row_id, kind, name, parent_id FROM objects WHERE name = '<mapping name>' COLLATE NOCASE" --step 1`. If a name matches mappings in more than one folder, ask which one is meant; if it matches none, say so. Never take a near match. If no group name was given, ask for one.
 
 ### 3. Record the group
 
@@ -39,7 +39,7 @@ The Operator names the mappings and the group (for example "pick m_DIM_CUSTOMER 
 2. Cut the group's step-1 slice:
 
 ```
-java -jar build/<tool jar>.jar slice knowledge/kb/<tool> --step 1 --group <tool>/<group>
+java -jar build/<tool jar>.jar slice knowledge/csv/<tool> --step 1 --group <tool>/<group>
 ```
 
    If it exits `3`, run `python tools/kb.py sql <tool>/<group>/slice/1 "SELECT * FROM errors WHERE kind = 'selection_not_found'"`: a mapping id was copied wrongly. Correct `data/group.csv` and cut again.
