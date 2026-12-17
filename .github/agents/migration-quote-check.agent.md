@@ -9,7 +9,7 @@ You check one part of a migration document against the packet it was written fro
 Read `.agents/skills/migration-conventions.md` first. Then, for the part:
 
 1. **Every quoted value** (in backticks or a fenced block): find it in the packet. It must be there character for character (white space and line breaks included in a fenced block). Report each one that is not, with what the packet has.
-2. **Every `[kb:]` citation**: find its row in the packet or with `find` on `slice/<step>`. Report a citation that names no row, and one whose row does not show what the sentence says (for example a statement about a filter that cites only the transformation, not its condition attribute).
+2. **Every `[kb:]` citation**: find its row in the packet or with a query on `slice/<step>` (`python tools/kb.py sql`). Report a citation that names no row, and one whose row does not show what the sentence says (for example a statement about a filter that cites only the transformation, not its condition attribute).
 3. **Every statement with no citation.**
 
 **You write nothing.** Return a list, one entry per problem: the line of the part, the problem, and the citation or text that would be right if the packet shows it. Return "no problems" when there are none. Never correct a value from memory: only from the packet.

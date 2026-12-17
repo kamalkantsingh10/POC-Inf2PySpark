@@ -70,7 +70,7 @@ A line the response does not mention is `open`, with the question "The response 
 
 1. `java -jar build/inf2py-common.jar gate 3 <tool>/<group>`
 2. Gate 3 fails while a handout line has no row (or two), a value is not `confirmed`, `corrected` or `open`, a row cites nothing, a corrected or open line cites no recorded answer, a question is open, or a finding has no verdict (or one that is not `keep`, `change` or `design`, names no one, or cites no `[supplied:]` response).
-3. Report: how many lines are confirmed, corrected and open; each open question with who can answer it. When gate 3 passes, the handout is confirmed: suggest `migration-review` in a new chat, then step 4 (HCM mapping) on Mary's menu and, at the same time, the as-is on Winston's menu.
+3. Report: how many lines are confirmed, corrected and open; each open question with who can answer it. When gate 3 passes, the handout is confirmed: suggest `migration-review` in a new chat, then the as-is on Winston's menu. At the same time the group's R12 columns go out for mapping: cut slice 4 (`java -jar build/<tool jar>.jar slice knowledge/kb/<tool> --step 4 --r12-list <tool>/<group>/data/r12-list.csv --group <tool>/<group>`), run `java -jar build/inf2py-common.jar hcm-request <tool>/<group>`, and tell the Operator to give `handover/r12-columns.csv` to the HCM project. The to-be waits for the mapping it returns, in `inputs/hcm/`.
 
 ### 4. Take in answers
 

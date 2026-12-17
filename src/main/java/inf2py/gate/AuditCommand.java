@@ -48,9 +48,6 @@ public final class AuditCommand implements Command {
                 continue;
             }
             Steps.Step step = Steps.get(token);
-            if (step.hcm != group.hcm) {
-                continue; // the other team gates it, in its own folder
-            }
             String hash = Records.recordHash(group, token);
             if (Records.recorded(group, step) == null) {
                 rows.add(new String[] {token, "not reached", "", "0", "no record: the step has not passed its gate"});

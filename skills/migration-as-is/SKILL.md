@@ -1,6 +1,6 @@
 ---
 name: migration-as-is
-description: "Step 5, first half: describe what the group does today, mapping by mapping and workflow by workflow, so well that a developer never needs to open Informatica or ODI. Every statement is cited, every expression quoted exactly, every gap asked about. It may start once the handout is confirmed (gate 3), while step 4 runs. Use when the Operator chooses 'Write as-is' on Winston's menu."
+description: "Step 5, first half: describe what the group does today, mapping by mapping and workflow by workflow, so well that a developer never needs to open Informatica or ODI. Every statement is cited, every expression quoted exactly, every gap asked about. It may start once the handout is confirmed (gate 3), while the HCM mapping is awaited. Use when the Operator chooses 'Write as-is' on Winston's menu."
 ---
 
 # Step 5: the as-is
@@ -24,9 +24,9 @@ In `<tool>/<group>/`:
 
 ### 1. Check and cut
 
-1. `java -jar build/inf2py-common.jar gate --check 3 <tool>/<group>`. Stop if it does not exit `0`. (Step 4 need not be finished: the as-is needs nothing from Fusion.)
+1. `java -jar build/inf2py-common.jar gate --check 3 <tool>/<group>`. Stop if it does not exit `0`. (The HCM mapping need not be back: the as-is needs nothing from Fusion.)
 2. `java -jar build/<tool jar>.jar slice knowledge/kb/<tool> --step 5 --group <tool>/<group>`. One unit per mapping (a reusable mapping is a unit too), then one per workflow, worklet, ODI package or load plan.
-3. Read `slice/5/schema_tables.csv`, `schema.csv`, `units.csv`, and `checks/as-is.progress.csv` if it exists.
+3. Read the schema and the `units` table of `slice/5` (conventions, sections 4 and 5a), and `checks/as-is.progress.csv` if it exists.
 
 With sub-agents, give each unit to `migration-as-is-unit` (it writes that unit's part and returns the rows left out, design flags and questions), then to `migration-quote-check`; check what they return, and write `data/as-is-not-described.csv` and the questions yourself.
 
@@ -60,7 +60,7 @@ Write its part: the run order, every link and its condition, parameters and para
 
 ### 5. What becomes an open question
 
-Whenever the packet, `find` and supplied material do not settle a point:
+Whenever the packet, a query and supplied material do not settle a point:
 - logic the export does not hold in full: a stored procedure, a user function, a knowledge module's code or options, a sequence's definition;
 - a parameter whose run value is not in the export;
 - a session or task that is disabled;

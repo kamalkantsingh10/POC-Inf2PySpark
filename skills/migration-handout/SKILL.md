@@ -34,7 +34,7 @@ Column by column:
 - `depends_on`: written in the deep pass: everything else, besides `source_ids`, that decides the value or which rows reach it, as entries `<role>: <what>` separated by ` | `. Roles: `lookup` (the lookup table and the column it returns: `lookup: COUNTRIES.COUNTRY_NAME (LKP_COUNTRIES)`), `lookup key`, `source filter`, `filter`, `join`, `router`, `group by`, `sort`, `sql` (an SQL override or SQL transformation item: `sql: SQ_ORDERS item 6, NVL(DISCOUNT_PCT, 0)`), `parameter`, `sequence`, `procedure`, `function`, `normalizer`, `update strategy`, `rank`, `union`, `other`. Name tables and columns as `TABLE.COLUMN`. A line filled by a lookup must have a `lookup:` entry. Empty only when nothing else decides the value.
 - `null_handling`: what the column gets when its input is empty, or when a lookup finds no row, and any default value the export gives the port: "NULL when no country matches: the lookup port has no default". **Required for a lookup line**; otherwise write it where the export shows a default or a NULL replacement, and leave it empty when nothing special happens.
 - `through`: the transformations (ODI components) that supply, change, group or pick the value, from the source side to the target, separated by ` > `, such as `NRM_ADDRESS > SP_AUDIT` or `AGG_DAILY`. Empty for a value passed through unchanged (`direct`) by nothing but pass-through ports.
-- `already_mapped`: `true` only when the HCM team's mapping already copied into the group folder (`inputs/hcm/mapping.csv`) has a row for the column with a decision; otherwise `false`. When the file does not exist, every row is `false`. You never read the HCM team's folder.
+- `already_mapped`: `true` only when the HCM mapping already copied into the group folder (`inputs/hcm/mapping.csv`) has a row for the column with a decision; otherwise `false`. When the file does not exist, every row is `false`.
 
 ## Steps
 
@@ -42,7 +42,7 @@ Column by column:
 
 1. `java -jar build/inf2py-common.jar gate --check 1 <tool>/<group>`. Stop if it does not exit `0`.
 2. `java -jar build/<tool jar>.jar slice knowledge/kb/<tool> --step 2 --group <tool>/<group>`
-3. Read `slice/2/schema_tables.csv`, `slice/2/schema.csv` and `slice/2/units.csv`. One unit per mapping, and one per reusable mapping a mapping uses (its title says "dependency uses_mapping").
+3. Read the schema and the `units` table of `slice/2` (conventions, sections 4 and 5a). One unit per mapping, and one per reusable mapping a mapping uses (its title says "dependency uses_mapping").
 4. Read `checks/handout.progress.csv` if it exists, and continue where it stopped.
 
 ### 2. Write one unit
@@ -93,7 +93,7 @@ A reusable mapping's unit (ODI `REUSABLEMAPPING`) has no target of its own. Writ
 
 ### 2c. ODI: where each thing is (decision D127)
 
-An ODI mapping has no SQL override, no session and no update strategy transformation; the same facts sit in its components, its physical design and its knowledge-module options. Write the same sections, and do the same deep pass, from these rows (all in the unit's packet; `find` on `slice/2` for the rest):
+An ODI mapping has no SQL override, no session and no update strategy transformation; the same facts sit in its components, its physical design and its knowledge-module options. Write the same sections, and do the same deep pass, from these rows (all in the unit's packet; query `slice/2` for the rest):
 
 | What the handout says | Where it is in an ODI export |
 |---|---|

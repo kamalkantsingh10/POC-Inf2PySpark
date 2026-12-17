@@ -32,6 +32,7 @@ exit /b 2
 call :compile || exit /b 1
 call :jars || exit /b 1
 java -cp "%MAIN_OUT%;%TEST_OUT%" inf2py.TestRunner || exit /b 1
+python tools\test_kb.py || exit /b 1
 echo built build\inf2py-infa.jar build\inf2py-odi.jar build\inf2py-common.jar
 exit /b 0
 

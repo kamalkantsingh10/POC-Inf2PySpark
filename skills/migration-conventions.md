@@ -14,19 +14,16 @@ Every migration workflow (`migration-*`) follows this file. Read it once at the 
 
 | Folder | What it is | You may write there |
 |---|---|---|
-| `knowledge/estates/infa/`, `odi/`, `hcm/` | Every raw file as handed over: the two tools' exports and the collected HCM files | **Never** |
-| `knowledge/kb/infa/`, `knowledge/kb/odi/` | The Knowledge Base of each tool, written once by a jar | **Never** |
+| `knowledge/estates/infa/`, `odi/` | Every raw file as handed over: the two tools' exports | **Never** |
+| `knowledge/kb/infa/`, `knowledge/kb/odi/` | The Knowledge Base of each tool, written once by a jar, and its database beside it (`infa.sqlite`, `odi.sqlite`) | **Never** |
 | `infa/<group>/`, `odi/<group>/` | A group folder of a tool, in the layout below. `<tool>` below means `infa` or `odi` | Only your own step's files, as your workflow lists them |
-| `<tool>/<group>/slice/<step>/` | Your step's slice, written by `slice` | **Never** |
+| `<tool>/<group>/slice/<step>/` | Your step's slice, written by `slice`, and its database beside it (`slice/<step>.sqlite`), which is what you query | **Never** |
 | `<tool>/<group>/inputs/supplied/` | What the user hands over for the group | **Never** (the user puts files there) |
 | `<tool>/<group>/inputs/answers/` | The user's answers to open questions, `<output>.answers.md` | Only an answer, word for word as the user gave it (section 7) |
-| `<tool>/<group>/inputs/hcm/` | The HCM team's mapping for the group, copied in by a person | **Never** |
-| `<tool>/<group>/handover/` | What the group gives the HCM team (`r12-columns.csv`, written by `hcm-request`) | **Never** |
-| `hcm/<group>/` | The HCM team's folder for one group (step 4) | Only in step 4, as its workflow lists |
-| `hcm/master/decisions.csv` | Every decision the HCM team has made, for all groups | Only in step 4, to add decided rows |
-| `knowledge/kb/hcm/` | The Fusion column list, built once from the Fusion export by `hcm-import-fusion` | **Never** |
+| `<tool>/<group>/inputs/hcm/` | The R12 to Fusion mapping for the group, returned by the HCM project and copied in by a person: an input of the to-be | **Never** |
+| `<tool>/<group>/handover/` | What the group gives the HCM project (`r12-columns.csv`, written by `hcm-request`) | **Never** |
 
-**Three teams, one folder each** (decision D129). The Informatica team works in `infa/`, the ODI team in `odi/`, the HCM team in `hcm/`; each has one folder per group. `knowledge/` is collected and built once, before any group starts. **No step reads another team's folder.** What one team needs from another is written to a `handover/` folder and copied by a person into the other team's `inputs/`: the group's R12 columns go to the HCM team, and the HCM team's mapping comes back. In these workflows a path that starts with `knowledge/` or `hcm/` is from the project root; any other path (`data/handout.csv`, `parts/handout/010.md`, `inputs/supplied/`) is inside the group folder you were given.
+**Two teams, one folder each.** The Informatica team works in `infa/`, the ODI team in `odi/`; each has one folder per group. `knowledge/` is built once, before any group starts. **No step reads the other team's folder.** The R12 to Fusion HCM mapping is made in a project of its own: a person gives it the group's `handover/r12-columns.csv` and copies what it returns into the group's `inputs/hcm/`. Nothing here maps an R12 column to Fusion. In these workflows a path that starts with `knowledge/` is from the project root; any other path (`data/handout.csv`, `parts/handout/010.md`, `inputs/supplied/`) is inside the group folder you were given.
 
 **A tool's group folder** (decision D116). The documents people read are at the top; everything else is in a folder named for who uses it:
 
@@ -37,8 +34,8 @@ Every migration workflow (`migration-*`) follows this file. Read it once at the 
   inputs/    what people hand over for the group:
     supplied/  files a step asked for
     answers/   <output>.answers.md, the user's answers
-    hcm/       the HCM team's mapping: mapping.md (read this) and mapping.csv (the same rows for the tools)
-  handover/  r12-columns.csv, for a person to give to the HCM team
+    hcm/       the returned HCM mapping: mapping.md (read this) and mapping.csv (the same rows; table hcm_mapping of your slice's database)
+  handover/  r12-columns.csv, for a person to give to the HCM project
   questions/ <output>.questions.md, the open questions of a CSV output
   data/      the steps' CSV outputs: group.csv, handout.csv, r12-list.csv, handout-confirmations.csv, ...
   parts/     parts/<output>/<nnn>.md, what you write the documents from
@@ -46,27 +43,11 @@ Every migration workflow (`migration-*`) follows this file. Read it once at the 
   slice/     slice/<step>/, written by slice
 ```
 
-**The HCM team's folder for a group:**
-
-```
-hcm/<group>/
-  mapping.md                       the pack people read, assembled by assemble-doc from parts/mapping/
-  mapping.csv                      the one sheet: the proposal, and the HCM team's decision beside it
-  join-paths.csv  evidence.csv     which Fusion tables hold each R12 table; every passage quoted
-  extract-request.md  .csv         what the group needs delivered from Fusion, for whoever builds the HCM Extract
-  evidence-ref.csv                 passages of Oracle documents (never committed)
-  inputs/r12-columns.csv           the R12 columns to map, copied in by a person
-  inputs/answers/mapping.answers.md  the user's answers
-  handover/hcm/                    mapping.md and mapping.csv, written by hcm-response, for a person to give back
-  checks/                          gate 4's findings and record
-hcm/master/decisions.csv           every decision the HCM team has made, so no later group asks again
-```
-
 Never write or edit an assembled document (`<output>.md`): `assemble-doc` writes it from your parts. Never write `checks/<output>.review.csv`, `checks/gate-*.csv` or `checks/audit.csv`. If the Knowledge Base looks wrong, say so as an open question; the fix goes into the export or a jar, never into a file.
 
 ## Sub-agents
 
-When your agent can start sub-agents (see the README), hand one unit at a time to the helper named in your workflow, each with a fresh context, and keep only what it returns. The helpers are in `.github/agents/`: `migration-handout-unit` (one mapping's handout part), `migration-as-is-unit` (one unit's as-is part), `migration-flow-check` (the deep pass over one mapping), `migration-quote-check` (one part checked against its packet), `migration-hcm-table` (one R12 table's join path and picks), `migration-fact-reader` (one section of a reference document). A helper never answers a question, never writes `data/`, `answers/` or `checks/`, and cites only what its slice holds. **You stay responsible:** check what it returns against the packet before you use it, write the files yourself, and gate as usual. Without sub-agents, do the same work yourself, one unit at a time.
+When your agent can start sub-agents (see the README), hand one unit at a time to the helper named in your workflow, each with a fresh context, and keep only what it returns. The helpers are in `.github/agents/`: `migration-handout-unit` (one mapping's handout part), `migration-as-is-unit` (one unit's as-is part), `migration-flow-check` (the deep pass over one mapping), `migration-quote-check` (one part checked against its packet). A helper never answers a question, never writes `data/`, `answers/` or `checks/`, and cites only what its slice holds. **You stay responsible:** check what it returns against the packet before you use it, write the files yourself, and gate as usual. Without sub-agents, do the same work yourself, one unit at a time.
 
 ## 3. The jars and their commands
 
@@ -75,7 +56,7 @@ Three jars in `build/`. The tool jar is the one that wrote the Knowledge Base: r
 | Command | Jar | What it does |
 |---|---|---|
 | `java -jar build/<tool jar>.jar slice knowledge/kb/<tool> --step <step> --group <tool>/<group>` | tool jar | Cuts your step's slice |
-| `java -jar build/<tool jar>.jar find <slice folder> <table> --id <row id>` (or `--name <pattern>`, `--where <column>=<value>`) | tool jar | Looks rows up: at most 50, each with a ready citation, then `more: <n>` |
+| `python tools/kb.py sql <tool>/<group>/slice/<step> "<SELECT>"` | none (Python) | Queries your slice's database (section 5a): prints at most 50 rows and the full count, each row identifier as a ready citation |
 | `java -jar build/inf2py-common.jar gate --check <step> <tool>/<group>` | common | Checks a step's record is valid |
 | `java -jar build/inf2py-common.jar gate <step> <tool>/<group>` | common | Checks your step and records it when it passes |
 | `java -jar build/inf2py-common.jar assemble-doc <tool>/<group>/<output>.md` | common | Joins your parts into the document |
@@ -89,16 +70,29 @@ Exit code `0` is done with nothing to report, `2` is a wrong command line (read 
 1. List your input files (your workflow names them) and check each exists. If one is missing, say which and stop.
 2. Run `gate --check` on the previous step (your workflow names it). If it does not exit `0`, show its output and stop: the previous step must be gated again first. Never work on input that has not passed its gate.
 3. Cut your slice with `slice` (your workflow gives the exact command). Cutting again on unchanged input changes nothing.
-4. Read the slice's `schema_tables.csv` and `schema.csv`: they say what each table holds and how tables join. They are your map.
-5. Read the slice's `units.csv`: your work list, in `position` order. Each unit has one packet, `packets/<unit_id>.txt`.
+4. Read the schema from the slice's database (section 5a): what each table holds and how tables join. It is your map.
+5. Read your work list: `SELECT unit_id, position, title, packet FROM units ORDER BY CAST(position AS INTEGER)`. Each unit has one packet, `packets/<unit_id>.txt`.
 
 ## 5. Working one unit at a time
 
 - Take the first unit not yet in your `progress.csv` (section 8). Read its packet. Write that unit's part (section 6). Add the unit to `progress.csv`. Then take the next one. Keep nothing in mind between units: what you need later is in your files.
 - A packet holds everything about the unit, already joined, each fact followed by its citation. A value between `<<<` and `>>>` lines is exact, line breaks included.
 - A unit split in parts (title ends `(part 2 of 3)`) starts with a summary of the other parts. Write each part's section as a unit of its own; do not wait for the other parts.
-- For anything not in the packet, use `find` on your slice. Never open a slice or Knowledge Base CSV yourself, and never read a whole document.
-- `find` on a whole Knowledge Base is refused except in step 1 (`--step 1`).
+- For anything not in the packet, query your slice's database. Never open a slice or Knowledge Base CSV yourself, and never read a whole document.
+
+## 5a. Querying: SQL on your slice's database
+
+`python tools/kb.py sql <tool>/<group>/slice/<step> "<one SELECT>"`. It loads the database by itself when the slice was cut again, so there is nothing to prepare. It cannot change anything.
+
+- **Schema first, never from memory.** Before your first query: `SELECT name, rows FROM kb_tables WHERE rows > 0`. Before your first use of a table: `SELECT column_name, meaning, ref_table, ref_column, note FROM schema WHERE table_name = '<table>'`.
+- **Join only along a link the schema gives** (`ref_table`, `ref_column`), or on `objects.row_id`, which holds every object with its `kind`, `name`, `native_table` and `parent_id`.
+- A row identifier prints as a citation, `[kb:...]`, ready to copy. In a query write it bare: without `[kb:` and `]`, and without the added backslashes.
+- `kb_ids` (`id`, `table_name`) says which table a row identifier belongs to. A column whose entries are separated by `|` has a table of its own, `<table>__<column>` (`row_id`, `position`, `value`).
+- `hcm_mapping` is the returned HCM mapping, when the group has it: join it on `source_column_id = source_columns.row_id`. Its `citation` column is the `[map:...]` to copy.
+- Every column is text. 50 rows are printed (`--limit <n>`), and a value over 300 characters is cut (`--full` prints it whole): use `--full` before you quote.
+- **No row is not proof that the thing does not exist.** Check the spelling, the letter case, and the tables `errors` and `unparsed`.
+- A whole Knowledge Base (`knowledge/kb/<tool>`) is queried only in step 1, with `--step 1`.
+- If the command cannot run because there is no Python, tell the Operator; `java -jar build/<tool jar>.jar find <slice folder> <table> --where <column>=<value>` looks rows up one table at a time meanwhile.
 
 ## 6. Writing: parts, CSV companions, citations
 
@@ -106,15 +100,15 @@ Exit code `0` is done with nothing to report, `2` is a wrong command line (read 
 
 **CSV companions** hold whatever a gate counts. Write them with exactly the columns your workflow gives, in that order: UTF-8, a header row, every value in double quotes, a double quote inside a value doubled, `\n` line ends. Never leave a column out.
 
-**Citations** are written in one of five forms, copied from a packet or from `find`, never typed:
+**Citations** are written in one of five forms, copied from a packet or from a query, never typed:
 
 | Form | Cites |
 |---|---|
 | `[kb:<row identifier>]` | a row of the Knowledge Base, through your slice |
-| `[map:<row identifier>]` | a row of the estate's HCM mapping sheet (from step 4 on) |
+| `[map:<source_column_id>]` | a row of the returned HCM mapping, `inputs/hcm/mapping.csv` (step 5 and later) |
 | `[supplied:<path under inputs/supplied/>]` | a file the user supplied |
 | `[answer:<output>#Q<n>]` | an answer the user gave to question `Q<n>` of `<output>` (such as `[answer:handout#Q3]`) |
-| `[evidence:E<n>]` | step 4 only: a row of `evidence.csv` or `evidence-ref.csv`, a passage quoted word for word from a source |
+| `[finding:F<n>]` | a finding of the handout (section 7a) |
 
 Every factual statement ends with the citation of the row it rests on. Logic (an expression, a filter, a join, SQL) is quoted exactly as the packet gives it, in backticks, or in a fenced block when it has several lines. Text in backticks or fences is always copied character for character; nothing you wrote yourself goes in them.
 

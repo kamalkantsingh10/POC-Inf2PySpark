@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The only build path (Architecture AD-22): javac --release 11, jar, and the project's own test runner.
 #
-#   ./build.sh                  compile, build the three jars, run every test
+#   ./build.sh                  compile, build the three jars, run every test (the tools/ tests need Python 3.8+)
 #   ./build.sh test [text]      the same, running only tests whose Class.method name contains the text
 #   ./build.sh jars             compile and build the three jars, no tests
 #   ./build.sh confirm-infa     extract the Informatica sample estates and write the confirmation report
@@ -57,6 +57,7 @@ case "${1:-build}" in
     build)
         compile; jars
         java -cp "$MAIN_OUT:$TEST_OUT" inf2py.TestRunner
+        python3 tools/test_kb.py
         echo "built build/inf2py-infa.jar build/inf2py-odi.jar build/inf2py-common.jar"
         ;;
     test)

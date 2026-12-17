@@ -126,7 +126,7 @@ public final class GateTest {
         Check.contains(bad.out, "names no row of slice/1/", "[kb:] that resolves to nothing");
         Check.contains(bad.out, "names no file under inputs/supplied/", "[supplied:] with no file");
         Check.contains(bad.out, "does not hold", "[answer:] with no answer");
-        Check.contains(bad.out, "checked from step 4 on", "[map:] before step 4");
+        Check.contains(bad.out, "checked from step 5 on", "[map:] before step 4");
         Check.that(!Files.exists(g.resolve("checks/gate-1.record.csv")), "a failing gate removes the earlier record");
         write(Paths2.groupInputs(g).resolve("supplied/invoice.xml"), "<x/>");
         write(g.resolve("parts/groups/004.md"), "More: [supplied:invoice.xml]\n");

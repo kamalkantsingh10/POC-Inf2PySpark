@@ -35,7 +35,7 @@ public final class FindCommand implements Command {
 
     @Override
     public String usage() {
-        return "find (<slice folder> <table> | <kb folder> <table> --step 1 | <work or HCM csv file>) (--id <row id> | --name <pattern with * and ?> | --where <column>=<value>)";
+        return "find (<slice folder> <table> | <kb folder> <table> --step 1 | <work csv file>) (--id <row id> | --name <pattern with * and ?> | --where <column>=<value>)";
     }
 
     @Override
@@ -147,7 +147,7 @@ public final class FindCommand implements Command {
     }
 
     /**
-     * {@code find} over one CSV file a step or the HCM step writes (Story 4.6): the mapping sheet, join paths, picks.
+     * {@code find} over one CSV file a step writes, or of the returned HCM mapping.
      * The Row identifier is the {@code row_id} column when there is one; a mapping-sheet row is cited {@code [map:]}.
      */
     private int findInFile(Path file, String mode, String value) throws UsageException, IOException {

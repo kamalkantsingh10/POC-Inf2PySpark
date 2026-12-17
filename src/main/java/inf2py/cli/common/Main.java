@@ -18,8 +18,6 @@ public final class Main {
         commands.put("find", new inf2py.in.kb.FindCommand());
         commands.put("assemble-doc", new inf2py.gate.AssembleDocCommand());
         commands.put("hcm-request", new inf2py.hcm.RequestCommand());
-        commands.put("hcm-import-fusion", new inf2py.hcm.ImportFusionCommand());
-        commands.put("hcm-response", new inf2py.hcm.ResponseCommand());
         commands.put("audit", new inf2py.gate.AuditCommand());
         return commands;
     }

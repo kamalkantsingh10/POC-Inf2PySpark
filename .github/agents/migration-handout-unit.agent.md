@@ -12,4 +12,4 @@ First read `.agents/skills/migration-conventions.md` and `.agents/skills/migrati
 2. **Return, and do not write**, the mapping's handout lines as CSV rows in the columns of `data/handout.csv` (`line_id, target_column_id, source_ids, logic, citations, kind, through, description, depends_on`), numbered from the line id you were given. Leave `description` and `depends_on` for the deep pass (`migration-flow-check`) unless you have read the whole flow.
 3. **Return the open questions** in the conventions' shape, numbered `Q?` (Mary numbers them). Never answer one.
 
-Never write `data/`, `questions/`, `checks/`, anything under `inputs/`, or another unit's part. Never cite an identifier you did not copy from the packet or from `find` on `slice/2`.
+Never write `data/`, `questions/`, `checks/`, anything under `inputs/`, or another unit's part. Never cite an identifier you did not copy from the packet or from a query on `slice/2`.

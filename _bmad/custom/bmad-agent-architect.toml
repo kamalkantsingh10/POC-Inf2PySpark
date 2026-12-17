@@ -9,7 +9,7 @@ prompt = "Read the file {project-root}/.agents/skills/migration-as-is/SKILL.md i
 
 [[agent.menu]]
 code = "W6"
-description = "Migration step 5: write the to-be of a group against the confirmed HCM mapping, then gate step 5"
+description = "Migration step 5: write the to-be of a group against the returned HCM mapping (inputs/hcm), then gate step 5"
 prompt = "Read the file {project-root}/.agents/skills/migration-to-be/SKILL.md in full and follow it exactly."
 
 [[agent.menu]]

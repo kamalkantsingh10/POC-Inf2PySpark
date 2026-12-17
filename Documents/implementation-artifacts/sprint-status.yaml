@@ -1,101 +1,37 @@
-# STATUS DEFINITIONS:
-# ==================
-# Epic Status:
-#   - backlog: Epic not yet started
-#   - in-progress: Epic actively being worked on
-#   - done: All stories in epic completed
-
-# Story Status:
-#   - backlog: Story only exists in epic file
-#   - ready-for-dev: Story file created, ready for development
-#   - in-progress: Developer actively working on implementation
-#   - review: Implementation complete, ready for review
-#   - done: Story completed
-
-# Retrospective Status:
-#   - optional: Can be completed but not required
-#   - done: Retrospective has been completed
-
-# Action Item Status:
-#   - open: Committed during a retrospective, not yet addressed
-#   - in-progress: Actively being worked on
-#   - done: Completed
-
-# WORKFLOW NOTES:
-# ===============
-# - Epic transitions to 'in-progress' automatically when its first story starts (via build's sprint sync)
-# - Stories can be worked in parallel if team capacity allows
-# - Developer typically creates the next story after the previous one is 'done' to incorporate learnings
-# - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
-# - Retrospective appends its action items to action_items; the status view surfaces open ones
-generated: 11-26-2026 16:54
-last_updated: 11-26-2026 18:02
+# Status after the reboot of 2026-12-16. Stories: backlog, ready-for-dev, in-progress, review, done.
+# The first build's status is in Documents/archive/2026-11-26/implementation-artifacts/.
+generated: 2026-12-16
 project: POC-Inf2PySpark
 project_key: NOKEY
 tracking_system: file-system
 story_location: Documents/implementation-artifacts
 development_status:
   epic-1: in-progress
-  1-1-build-three-jars-from-one-source-tree: done
-  1-2-write-csv-one-way-with-a-manifest-and-schema-files: done
-  1-3-build-row-identifiers-from-one-kind-registry: done
-  1-4-read-a-powercenter-export-and-list-what-was-not-read: done
-  1-5-read-mappings-transformations-and-ports-with-exact-text: done
-  1-6-read-sessions-workflows-links-and-parameters-with-credential: done
-  1-7-write-the-shared-layer-and-column-lineage: done
-  1-8-look-rows-up-with-find: done
-  1-9-confirm-the-informatica-extractor-against-the-samples: review
+  1-1-remove-the-hcm-step: review
+  1-2-take-the-returned-mapping-as-an-input-of-the-to-be: review
+  1-3-load-into-sqlite-and-query-it: review
+  1-4-confirm-the-target-machine-then-retire-find: backlog
   epic-1-retrospective: optional
 
-  epic-2: in-progress
-  2-1-read-an-odi-export-its-models-and-topology-and-list-what-was: done
-  2-2-read-mappings-components-and-expressions-with-exact-text: done
-  2-3-read-knowledge-modules-packages-scenarios-load-plans-and-var: done
-  2-4-write-the-shared-layer-for-odi-and-find: done
-  2-5-confirm-the-odi-extractor-against-the-samples: review
+  epic-2: backlog
+  2-1-the-operator-confirms-the-two-extractor-reports: backlog
+  2-2-run-step-2-in-copilot-on-sql: backlog
+  2-3-the-owners-confirm-the-two-phase-1-groups: backlog
+  2-4-close-step-5-on-both-groups: backlog
+  2-5-someone-who-knows-the-source-tool-reads-an-as-is: backlog
   epic-2-retrospective: optional
 
-  epic-3: done
-  3-1-slice-a-group-for-a-step: done
-  3-2-cut-work-units-and-packets: done
-  3-3-join-document-parts-and-keep-questions-and-answers: done
-  3-4-gate-a-step-record-it-and-check-the-record: done
-  3-5-add-agent-workflows-to-the-bmad-agents-menus: done
-  3-6-review-any-output-and-audit-a-group: done
-  3-7-step-1-propose-groups-and-choose-one: done
-  3-8-step-2-write-the-handout-and-the-r12-list: done
-  3-9-step-3-record-the-group-owner-s-confirmation: done
+  epic-3: backlog
+  3-1-the-design-workflow: backlog
+  3-2-gate-6-design: backlog
+  3-3-the-stories-and-test-plan-workflow-and-gate: backlog
+  3-4-the-readiness-check: backlog
+  3-5-take-both-groups-through-6a: backlog
   epic-3-retrospective: optional
 
-  epic-4: done
-  4-1-build-the-step-4-test-fixture: done
-  4-2-import-the-fusion-tables-and-columns: done
-  4-3-match-r12-columns-by-triage-and-rules: done
-  4-4-join-paths-ranked-candidates-and-mary-picks-among-them: done
-  4-5-score-confidence-set-the-threshold-and-route-rows-to-review: done
-  4-6-merge-the-hcm-team-s-reviews-and-close-step-4: done
-  4-7-reference-facts-from-downloaded-documents: done
+  epic-4: backlog
+  4-1-the-implement-workflow: backlog
+  4-2-gate-7: backlog
+  4-3-review-the-code-and-audit-the-group: backlog
+  4-4-take-both-groups-to-pyspark-and-close-phase-1: backlog
   epic-4-retrospective: optional
-
-  epic-5: in-progress
-  5-1-step-5-write-the-as-is-of-each-mapping: done
-  5-2-step-5-write-how-the-workflows-run-the-mappings: done
-  5-3-step-5-write-the-to-be-against-the-confirmed-mapping: done
-  5-4-gate-5: done
-  5-5-take-both-phase-1-groups-through-step-5: review
-  epic-5-retrospective: optional
-
-  epic-6: backlog
-  6-1-step-6-write-the-design: backlog
-  6-2-gate-6-design: backlog
-  6-3-step-6-write-the-user-stories-and-the-test-plan: backlog
-  6-4-step-6a-check-the-group-is-ready: backlog
-  6-5-take-both-phase-1-groups-through-step-6a: backlog
-  epic-6-retrospective: optional
-
-  epic-7: backlog
-  7-1-step-7-implement-a-story: backlog
-  7-2-gate-7-for-a-story: backlog
-  7-3-review-the-code-and-audit-the-group: backlog
-  7-4-take-both-phase-1-groups-to-pyspark-and-close-phase-1: backlog
-  epic-7-retrospective: optional

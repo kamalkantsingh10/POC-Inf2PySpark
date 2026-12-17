@@ -1,6 +1,0 @@
-"source_column_id","source_id","r12_table","r12_column","data_type","mappings"
-"odi::scol::TRADE_DATA.CUSTOMER.ACCOUNT_ID","odi::odi_datastore::TRADE_DATA.CUSTOMER","CUSTOMER","ACCOUNT_ID","NUMBER","odi::odi_mapping::JUMP.EDW Loads.Extract ACCOUNTS"
-"odi::scol::TRADE_DATA.CUSTOMER.ACCOUNT_NAME","odi::odi_datastore::TRADE_DATA.CUSTOMER","CUSTOMER","ACCOUNT_NAME","VARCHAR2","odi::odi_mapping::JUMP.EDW Loads.Extract ACCOUNTS"
-"odi::scol::TRADE_DATA.CUSTOMER.ACCOUNT_TAX_STATUS","odi::odi_datastore::TRADE_DATA.CUSTOMER","CUSTOMER","ACCOUNT_TAX_STATUS","NUMBER","odi::odi_mapping::JUMP.EDW Loads.Extract ACCOUNTS"
-"odi::scol::TRADE_DATA.CUSTOMER.ACTION_TS","odi::odi_datastore::TRADE_DATA.CUSTOMER","CUSTOMER","ACTION_TS","DATE","odi::odi_mapping::JUMP.EDW Loads.Extract ACCOUNTS|odi::odi_mapping::JUMP.EDW Loads.Load CUSTOMER_D"
-"odi::scol::TRADE_DATA.CUSTOMER.ACTION_TYPE","odi::odi_datastore::TRADE_DATA.CUSTOMER","CUSTOMER","ACTION_TYPE","VARCHAR2","odi::odi_mapping::JUMP.EDW Loads.Extract ACCOUNTS"

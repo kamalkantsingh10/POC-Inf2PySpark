@@ -70,7 +70,6 @@ public final class GateCommand implements Command {
                     + " that builds the step");
         }
         GroupFolder group = GroupFolder.open(positional.get(1));
-        group.mustHold(step);
         if (check) {
             List<String> changed = Records.check(group, step);
             if (changed.isEmpty()) {

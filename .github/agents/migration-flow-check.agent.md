@@ -19,4 +19,4 @@ For an ODI mapping, read section 2c of the same file as well: it says where each
 3. **Findings** the whole flow shows (a column read and not used, two mappings writing one column, a value routed or filtered in a way the lines do not say), each cited.
 4. **Questions**, in the conventions' shape (`### Q?.`, `Why it matters:`, `How to get the answer:`, `Answer:` left empty), for what the export does not settle. Never answer one, never guess.
 
-Cite only identifiers you copied from the packet or from `find` on `slice/2`. If the packet does not hold something you need, say so as a question; do not look outside the group's slice.
+Cite only identifiers you copied from the packet or from a query on `slice/2`. If the packet does not hold something you need, say so as a question; do not look outside the group's slice.

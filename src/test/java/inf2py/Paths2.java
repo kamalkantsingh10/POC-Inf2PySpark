@@ -32,6 +32,25 @@ public final class Paths2 {
         return group.resolve("inputs");
     }
 
+    interface Keep {
+        boolean keep(String relative);
+    }
+
+    static void copyTree(Path from, Path to, Keep keep) throws IOException {
+        for (Path p : filesUnder(from, "")) {
+            String rel = from.relativize(p).toString().replace('\\', '/');
+            if (keep.keep(rel)) {
+                Path t = to.resolve(rel);
+                Files.createDirectories(t.getParent());
+                Files.copy(p, t, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            }
+        }
+    }
+
+    static Run common(Path root, String... args) throws IOException, InterruptedException {
+        return jar("inf2py-common", root, args);
+    }
+
     public static Path temp(String prefix) throws IOException {
         Path base = root().resolve("build/tmp");
         Files.createDirectories(base);

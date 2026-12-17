@@ -16,10 +16,10 @@ import java.util.stream.Stream;
 public final class SkillsTest {
 
     static final int MAX_LINES = 600;
-    /** Names of tools of one AI client, or of Python: a workflow must name none (it may only read, write and run). */
+    /** Names of tools of one AI client, or of installing Python: a workflow must name none (it may only read, write and run). Python runs tools/kb.py only. */
     static final List<String> CLIENT_WORDS = List.of("run_in_terminal", "read_file", "create_file", "insert_edit_into_file",
             "replace_string_in_file", "semantic_search", "file_search", "Bash tool", "Read tool", "Write tool", "Edit tool",
-            "WebFetch", "Task tool", "uv run", "python", "pip install", "#codebase", "@workspace");
+            "WebFetch", "Task tool", "uv run", "pip install", "python3", "python -", "#codebase", "@workspace");
 
     static Path skills() {
         return Paths2.root().resolve("skills");
@@ -67,6 +67,7 @@ public final class SkillsTest {
             long lines = text.chars().filter(c -> c == '\n').count();
             Check.that(lines < MAX_LINES, f + " is under " + MAX_LINES + " lines: " + lines);
             String lower = text.toLowerCase(Locale.ROOT);
+            Check.equal(count(lower, "python "), count(lower, "python tools/kb.py "), f + ": the only Python a workflow runs is tools/kb.py");
             for (String word : CLIENT_WORDS) {
                 Check.that(!lower.contains(word.toLowerCase(Locale.ROOT)), f + " names a client tool or Python: " + word);
             }

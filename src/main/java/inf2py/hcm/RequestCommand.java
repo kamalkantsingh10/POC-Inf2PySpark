@@ -19,8 +19,8 @@ import java.util.List;
  * {@code hcm-request <group folder>} (D129): run by a tool's team once gate 2 has passed and slice 4 is cut; when the
  * owner has not confirmed the handout yet (gate 3), it says so, because the list may still change. It writes
  * {@code handover/r12-columns.csv} in the group folder: every R12 column the group reads, with its table, column,
- * type and the mappings that read it, from the R12 list and {@code slice/4}. A person gives the file to the HCM team,
- * who copy it to {@code hcm/<group>/inputs/r12-columns.csv}; no HCM command reads a tool's folders.
+ * type and the mappings that read it, from the R12 list and {@code slice/4}. A person gives the file to the HCM project,
+ * and copies the mapping it returns to {@code inputs/hcm/}.
  */
 public final class RequestCommand implements Command {
 
@@ -47,10 +47,6 @@ public final class RequestCommand implements Command {
             throw new UsageException("give one group folder");
         }
         GroupFolder group = GroupFolder.open(args.get(0));
-        if (group.hcm) {
-            throw new UsageException("hcm-request is run in a tool's group folder (infa/<group> or odi/<group>), not in hcm/"
-                    + group.group);
-        }
         List<String> problems = new ArrayList<>();
         for (String c : Records.check(group, Steps.get("2"))) {
             problems.add("step 2: " + c);
@@ -62,7 +58,7 @@ public final class RequestCommand implements Command {
                 out.println("  " + p);
             }
             out.println("hcm-request " + group.group + ": " + problems.size() + " problems; nothing written. The R12 columns go"
-                    + " to the HCM team once gate 2 has passed and slice 4 is cut");
+                    + " to the HCM project once gate 2 has passed and slice 4 is cut");
             return Cli.FINDINGS;
         }
         List<String[]> rows = new ArrayList<>();
@@ -76,7 +72,7 @@ public final class RequestCommand implements Command {
             out.println("  gate 3 has not passed: the owner has not confirmed the handout, so this list may still change."
                     + " Run hcm-request again if it does; gate 5 checks the HCM mapping against the list as it is then");
         }
-        out.println("  give this file to the HCM team, to be copied to " + Layout.HCM + "<group>/" + Layout.R12_REQUEST);
+        out.println("  give this file to the HCM project; copy the mapping it returns to " + Layout.HCM_RESPONSE);
         return Cli.OK;
     }
 }

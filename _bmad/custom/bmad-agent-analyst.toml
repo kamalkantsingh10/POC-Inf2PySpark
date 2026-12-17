@@ -18,11 +18,6 @@ description = "Migration step 3: record handout confirmation (the group owner's 
 prompt = "Read the file {project-root}/.agents/skills/migration-confirm-handout/SKILL.md in full and follow it exactly."
 
 [[agent.menu]]
-code = "M4"
-description = "Migration step 4: HCM mapping (join paths, picks among real Fusion candidates, the HCM team's review)"
-prompt = "Read the file {project-root}/.agents/skills/migration-hcm-mapping/SKILL.md in full and follow it exactly."
-
-[[agent.menu]]
 code = "MV"
 description = "Migration: review an output (independent review, in a new chat)"
 prompt = "Read the file {project-root}/.agents/skills/migration-review/SKILL.md in full and follow it exactly. Run it in a new chat."

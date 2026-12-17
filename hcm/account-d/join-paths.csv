@@ -1,2 +1,0 @@
-"r12_table","seq","fusion_table","join_condition","row_filter","sources"
-"CUSTOMER","1","CUSTOMER","","","[kb:odi::odi_datastore::TRADE_DATA.CUSTOMER]"

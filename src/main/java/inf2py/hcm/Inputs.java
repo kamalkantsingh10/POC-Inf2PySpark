@@ -14,14 +14,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/**
- * What the two HCM commands read (D135): the request a tool's team hands over, and the names of the Fusion column
- * list's columns. Step 4 itself is worked by Mary from a checklist; no command matches, ranks or merges.
- */
+/** What {@code hcm-request} reads: the R12 list of a tool's group, named through the step-4 slice. */
 final class Inputs {
-
-    static final List<String> FUSION_COLUMNS = List.of("table", "column", "data_type", "length", "not_null", "comments",
-            "flexfield", "release", "page");
 
     private Inputs() {
     }
@@ -42,34 +36,10 @@ final class Inputs {
             this.column = column;
             this.kbType = kbType;
         }
-
-        String name() {
-            return HcmFiles.key(table) + "." + HcmFiles.key(column);
-        }
     }
 
-    /** The columns of the request file a tool's team hands to the HCM team. */
+    /** The columns of the request file given to the HCM project. */
     static final List<String> REQUEST = List.of("source_column_id", "source_id", "r12_table", "r12_column", "data_type", "mappings");
-
-    /** The group's R12 columns as the tool's team handed them over ({@code inputs/r12-columns.csv}). */
-    static List<R12Column> request(Path file, List<String> problems) throws IOException, UsageException {
-        if (!Files.isRegularFile(file)) {
-            throw new UsageException(file + " does not exist: the tool's team writes handover/r12-columns.csv with hcm-request,"
-                    + " and a person copies it here");
-        }
-        List<R12Column> out = new ArrayList<>();
-        for (Map<String, String> r : HcmFiles.read(file, REQUEST, true, problems)) {
-            R12Column c = new R12Column(r.get("source_column_id"), r.get("r12_table"), r.get("r12_column"), r.get("data_type"));
-            c.sourceId = r.get("source_id");
-            for (String m : r.get("mappings").split("\\|")) {
-                if (!m.isEmpty()) {
-                    c.mappings.add(m);
-                }
-            }
-            out.add(c);
-        }
-        return out;
-    }
 
     /**
      * The R12 columns of a tool's group, in R12-list order: each listed {@code scol} with its table (the source's
@@ -102,9 +72,8 @@ final class Inputs {
             hopsFrom.computeIfAbsent(h[3], k -> new ArrayList<>()).add(h[4]);
         }
         List<R12Column> out = new ArrayList<>();
-        List<Map<String, String>> rows = HcmFiles.read(list, List.of("source_column_id", "already_mapped"), true, problems);
-        for (Map<String, String> r : rows) {
-            String id = r.get("source_column_id");
+        for (String[] r : body(list)) {
+            String id = r[0];
             String[] s = scols.get(id);
             if (s == null) {
                 problems.add("r12-list.csv: " + id + " is not in slice/4; cut the slice again");

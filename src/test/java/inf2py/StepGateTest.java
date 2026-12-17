@@ -134,7 +134,7 @@ public final class StepGateTest {
      */
     public void testTheOdiSheetNamesTheMappingAndNullability() throws Exception {
         Path g = Paths2.temp("sttm-odi").resolve("odi/account-d");
-        HcmTest.copyTree(Paths2.root().resolve("odi/account-d"), g, p -> !p.startsWith("checks/"));
+        Paths2.copyTree(Paths2.root().resolve("odi/account-d"), g, p -> !p.startsWith("checks/"));
         Paths2.Run run = GateTest.common("assemble-doc", g.resolve("handout.md").toString());
         Check.equal(0, run.exit, "assemble-doc: " + run.out);
         List<String[]> rows = inf2py.in.kb.CsvReader.read(g.resolve("source-to-target.csv"));

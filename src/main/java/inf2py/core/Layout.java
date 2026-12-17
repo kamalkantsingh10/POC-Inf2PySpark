@@ -5,11 +5,8 @@ package inf2py.core;
  * folder per team for the work that goes on group by group:
  * <pre>
  *   knowledge/estates/infa/, odi/        every raw export file of the tool, as handed over
- *   knowledge/estates/hcm/               every collected HCM file, with queries/ and ref/
  *   knowledge/kb/infa/, odi/             the Knowledge Base of each tool, written by extract
  *   infa/&lt;group&gt;/, odi/&lt;group&gt;/         one group folder per group of the tool
- *   hcm/&lt;group&gt;/                        the HCM team's folder for one group (step 4)
- *   hcm/master/                          the HCM files every group shares: the mapping sheet, the Fusion column list
  * </pre>
  * A group folder of a tool; the documents people read are at the top:
  * <pre>
@@ -17,24 +14,15 @@ package inf2py.core;
  *   source-to-target.csv            the handout as a mapping sheet, written with it (D117)
  *   inputs/supplied/                files people hand over for the group
  *   inputs/answers/                 &lt;name&gt;.answers.md, answers to open questions
- *   inputs/hcm/                     the HCM team's mapping for the group, copied in by a person
- *   handover/r12-columns.csv        the R12 columns of the group, for a person to give to the HCM team
+ *   inputs/hcm/                     the HCM project's mapping for the group, copied in by a person
+ *   handover/r12-columns.csv        the R12 columns of the group, for a person to give to the HCM project
  *   questions/&lt;name&gt;.questions.md the open questions of a CSV output
  *   data/&lt;name&gt;.csv               the steps' CSV outputs (group, handout, r12-list, ...)
  *   parts/&lt;doc&gt;/&lt;nnn&gt;.md          what the agents write the documents from
  *   checks/                         gate findings and records, reviews, audit, progress
  *   slice/&lt;step&gt;/                  each step's slice
  * </pre>
- * The HCM team's folder for a group:
- * <pre>
- *   inputs/r12-columns.csv          the R12 columns to map, copied in by a person
- *   inputs/answers/                 picks.answers.md
- *   matches.csv  candidates.csv     written by the jar
- *   picks.csv  join-paths.csv  picks.questions.md      written by Mary
- *   handover/                       the group's mapping, for a person to give back to the tool's team
- *   checks/                         gate 4's findings and record, audit
- * </pre>
- * A path that starts with {@code knowledge/} or {@code hcm/} is relative to the project root; any other path is
+ * A path that starts with {@code knowledge/} is relative to the project root; any other path is
  * relative to the group folder. Forward slashes everywhere.
  */
 public final class Layout {
@@ -42,19 +30,6 @@ public final class Layout {
     public static final String KNOWLEDGE = "knowledge/";
     public static final String ESTATES = KNOWLEDGE + "estates/";
     public static final String KB = KNOWLEDGE + "kb/";
-    /** The team folder of the HCM team; also the name no tool's estate may have. */
-    public static final String HCM_TEAM = "hcm";
-    public static final String HCM_FILES = ESTATES + "hcm/";
-    public static final String HCM_QUERIES = HCM_FILES + "queries/";
-    public static final String HCM_REF = HCM_FILES + "ref/";
-    /** Anything else the HCM team has, in any text form: workbooks saved as CSV, old mapping documents, notes. */
-    public static final String HCM_EVIDENCE = HCM_FILES + "evidence/";
-    public static final String HCM = HCM_TEAM + "/";
-    /** The master files of the HCM team, which every group adds to: the mapping sheet, the learned rules. */
-    public static final String HCM_SHARED = HCM + "master/";
-    /** Built once from the collected HCM files: the Fusion column list and the confidence threshold. */
-    public static final String HCM_KB = KB + "hcm/";
-
     public static final String DATA = "data/";
     public static final String PARTS = "parts/";
     public static final String QUESTIONS = "questions/";
@@ -62,11 +37,9 @@ public final class Layout {
     public static final String INPUTS = "inputs/";
     public static final String SUPPLIED = INPUTS + "supplied/";
     public static final String ANSWERS = INPUTS + "answers/";
-    /** In a tool's group folder: the HCM team's mapping for the group, copied in by a person. */
+    /** In a tool's group folder: the HCM project's mapping for the group, copied in by a person. */
     public static final String HCM_RESPONSE = INPUTS + "hcm/";
-    /** In the HCM team's group folder: the R12 columns to map, copied in by a person. */
-    public static final String R12_REQUEST = INPUTS + "r12-columns.csv";
-    /** What a group gives to the other team; a person copies it over. */
+    /** What a group gives to the HCM project; a person copies it over. */
     public static final String HANDOVER = "handover/";
 
     private Layout() {
@@ -84,7 +57,7 @@ public final class Layout {
 
     /** Whether a path is relative to the project root rather than to the group folder. */
     public static boolean fromRoot(String path) {
-        return path.startsWith(KNOWLEDGE) || path.startsWith(HCM);
+        return path.startsWith(KNOWLEDGE);
     }
 
     /** The answers of a document or CSV output, such as {@code inputs/answers/handout.answers.md}. */

@@ -95,7 +95,7 @@ public final class Checks {
     }
 
     static boolean hasChecks(String token) {
-        return List.of("1", "2", "3", "4", "5").contains(token);
+        return List.of("1", "2", "3", "5").contains(token);
     }
 
     void add(String check, String file, String rowId, String message) {
@@ -120,9 +120,6 @@ public final class Checks {
                 break;
             case "3":
                 stepThree();
-                break;
-            case "4":
-                stepFour();
                 break;
             case "5":
                 stepFive();
@@ -244,29 +241,14 @@ public final class Checks {
         return kbKeys;
     }
 
-    /** What a {@code [kb:]} citation may name: rows of the step's slice, or for the HCM team the requested columns. */
-    private Set<String> citable() throws IOException {
-        if (!group.hcm) {
-            return kbKeys();
-        }
-        Set<String> ids = new HashSet<>();
-        for (Map<String, String> r : hcmRows(Layout.R12_REQUEST)) {
-            ids.add(r.get("source_column_id"));
-            ids.add(r.get("source_id"));
-        }
-        return ids;
-    }
-
     private void citations() throws IOException {
         for (String f : group.outputFiles(step)) {
             String text = Questions.read(group.resolve(f));
             for (Cites.Cite c : Cites.in(text)) {
                 switch (c.form) {
                     case "kb":
-                        if (!citable().contains(c.value)) {
-                            add("citation", f, c.value, "line " + c.line + ": " + c.raw + (group.hcm
-                                    ? " names no column or table of " + Layout.R12_REQUEST
-                                    : " names no row of slice/" + step.token + "/"));
+                        if (!kbKeys().contains(c.value)) {
+                            add("citation", f, c.value, "line " + c.line + ": " + c.raw + " names no row of slice/" + step.token + "/");
                         }
                         break;
                     case "supplied": {
@@ -304,25 +286,17 @@ public final class Checks {
                         }
                         break;
                     }
-                    case "evidence": {
-                        Set<String> ids = new HashSet<>();
-                        for (String file : List.of("evidence.csv", "evidence-ref.csv")) {
-                            for (String[] e : body(group.resolve(file))) {
-                                ids.add(e[0]);
-                            }
-                        }
-                        if (!group.hcm || !ids.contains(c.value)) {
-                            add("citation", f, c.value, "line " + c.line + ": " + c.raw + " names no row of evidence.csv or evidence-ref.csv");
-                        }
+                    case "evidence":
+                        add("citation", f, c.value, "line " + c.line + ": " + c.raw + " is a citation of the HCM project; cite the mapping"
+                                + " row instead, as [map:<source_column_id>]");
                         break;
-                    }
                     case "map":
-                        if (Steps.ORDER.indexOf(step.token) < Steps.ORDER.indexOf("4")) {
-                            add("citation", f, c.value, "line " + c.line + ": " + c.raw + ": the map: form is checked from step 4 on"
+                        if (Steps.ORDER.indexOf(step.token) < Steps.ORDER.indexOf("5")) {
+                            add("citation", f, c.value, "line " + c.line + ": " + c.raw + ": the map: form is checked from step 5 on"
                                     + " and cannot be used in step " + step.token);
                         } else if (!mapRows().contains(c.value)) {
                             add("citation", f, c.value, "line " + c.line + ": " + c.raw + " names no R12 column of the HCM mapping ("
-                                    + mappingFile() + ", source_column_id)");
+                                    + response("mapping.csv") + ", source_column_id)");
                         }
                         break;
                     default:
@@ -826,24 +800,13 @@ public final class Checks {
         }
     }
 
-    // ---- step 4: the HCM mapping (D135) ------------------------------------------------------------------------
-    // Step 4 is worked by Mary from a checklist and decided by the HCM team. The gate checks the two things an
-    // author cannot be trusted to check alone: every Fusion name exists, and every quote is in its source.
+    // ---- the HCM mapping, an input of step 5 --------------------------------------------------------------------
 
     private Set<String> mapRows;
 
-    String hcmInput(String file) {
-        return Layout.HCM_FILES + file;
-    }
-
-    /** A file of the HCM team's mapping for the group, as a person copied it into a tool's group folder. */
+    /** A file of the HCM mapping for the group, as a person copied it into a tool's group folder. */
     static String response(String file) {
         return Layout.HCM_RESPONSE + file;
-    }
-
-    /** The mapping of the group: the HCM team's own file, or its copy in a tool's group folder. */
-    String mappingFile() {
-        return group.hcm ? "mapping.csv" : response("mapping.csv");
     }
 
     List<Map<String, String>> hcmRows(String relative) throws IOException {
@@ -868,7 +831,7 @@ public final class Checks {
     Set<String> mapRows() throws IOException {
         if (mapRows == null) {
             mapRows = new HashSet<>();
-            for (Map<String, String> r : hcmRows(mappingFile())) {
+            for (Map<String, String> r : hcmRows(response("mapping.csv"))) {
                 mapRows.add(r.get("source_column_id"));
             }
         }
@@ -882,99 +845,29 @@ public final class Checks {
             (corrected ? m.get("correct_fusion_column") : m.getOrDefault("fusion_column", "")).trim()};
     }
 
-    static final List<String> EVIDENCE = List.of("evidence_id", "source_column_id", "file", "quote");
-
-    /**
-     * Check 2: every quote is in its source, word for word ({@link inf2py.core.Quotes}). {@code evidence.csv} quotes
-     * the HCM team's own files; {@code evidence-ref.csv}, which is never committed, quotes Oracle documents under
-     * {@code ref/}.
-     */
-    private void quotes(String csv, boolean oracle) throws IOException {
-        if (!group.exists(csv)) {
-            return;
-        }
-        List<String[]> all = CsvReader.read(group.resolve(csv));
-        if (all.isEmpty() || !Arrays.asList(all.get(0)).equals(EVIDENCE)) {
-            add("csv_columns", csv, "", csv + " must have exactly the columns " + EVIDENCE);
-            return;
-        }
-        for (Map<String, String> e : hcmRows(csv)) {
-            String id = e.get("evidence_id");
-            String file = e.get("file").replace('\\', '/');
-            boolean inRef = file.startsWith(Layout.HCM_REF);
-            if (!file.startsWith(Layout.HCM_FILES) || file.contains("..") || inRef != oracle) {
-                add("quote", csv, id, oracle ? "file must be an Oracle document under " + Layout.HCM_REF
-                        : "file must be a collected file under " + Layout.HCM_FILES + " (an Oracle document under ref/ is quoted in"
-                                + " evidence-ref.csv, which is not committed)");
-                continue;
-            }
-            if (!group.exists(file)) {
-                add("quote", csv, id, "the file " + file + " does not exist");
-                continue;
-            }
-            String text = new String(Files.readAllBytes(group.resolve(file)), java.nio.charset.StandardCharsets.UTF_8);
-            if (!inf2py.core.Quotes.holds(text, inf2py.core.Quotes.isHtml(file), e.get("quote"))) {
-                add("quote", csv, id, "the quote is not found word for word in " + file);
-            }
-        }
-    }
-
-    private void stepFour() throws IOException {
-        if (!group.exists(Layout.R12_REQUEST)) {
-            add("request_missing", Layout.R12_REQUEST, "", "the R12 columns of the group are not here: the tool's team writes them"
-                    + " with hcm-request and a person copies handover/r12-columns.csv to " + Layout.R12_REQUEST);
-        }
-        // Check 1: every Fusion table and column named exists in the Fusion column list.
-        String list = Layout.HCM_KB + "fusion/columns.csv";
-        Set<String> tables = new HashSet<>();
-        Set<String> columns = new HashSet<>();
-        for (Map<String, String> c : hcmRows(list)) {
-            tables.add(c.get("table").trim().toUpperCase(java.util.Locale.ROOT));
-            columns.add((c.get("table").trim() + "." + c.get("column").trim()).toUpperCase(java.util.Locale.ROOT));
-        }
-        if (columns.isEmpty()) {
-            add("fusion_list_missing", list, "", "the Fusion column list is not there or is empty: run hcm-import-fusion");
-            return;
-        }
-        for (Map<String, String> m : hcmRows("mapping.csv")) {
-            String row = m.get("r12_table") + "." + m.get("r12_column") + (m.get("part").isEmpty() ? "" : " part " + m.get("part"));
-            for (String[] name : List.of(new String[] {m.get("fusion_table").trim(), m.get("fusion_column").trim(), "proposed"},
-                    new String[] {m.get("correct_fusion_table").trim(), m.get("correct_fusion_column").trim(), "corrected"})) {
-                if (name[0].isEmpty() && name[1].isEmpty()) {
-                    continue;
-                }
-                if (!columns.contains((name[0] + "." + name[1]).toUpperCase(java.util.Locale.ROOT))) {
-                    add("fusion_name", "mapping.csv", row, "the " + name[2] + " Fusion column " + name[0] + "." + name[1]
-                            + " is not in the Fusion column list");
-                }
-            }
-        }
-        for (Map<String, String> j : hcmRows("join-paths.csv")) {
-            if (!tables.contains(j.get("fusion_table").trim().toUpperCase(java.util.Locale.ROOT))) {
-                add("fusion_name", "join-paths.csv", j.get("r12_table") + " " + j.get("seq"), "the Fusion table " + j.get("fusion_table")
-                        + " is not in the Fusion column list");
-            }
-        }
-        // The same check on the extract request (D136): what the HCM team is asked to deliver must exist.
-        for (Map<String, String> x : hcmRows("extract-request.csv")) {
-            String name = x.getOrDefault("fusion_table", "").trim() + "." + x.getOrDefault("fusion_column", "").trim();
-            if (!columns.contains(name.toUpperCase(java.util.Locale.ROOT))) {
-                add("fusion_name", "extract-request.csv", name, "the Fusion column " + name + " is not in the Fusion column list");
-            }
-        }
-        quotes("evidence.csv", false);
-        quotes("evidence-ref.csv", true);
-    }
-
     /** The kinds an as-is must describe or list as not described (Story 5.4, decision D104). */
     static final Set<String> DESCRIBED_KINDS = Set.of("transformation", "port", "connector", "workflow_link", "odi_component",
             "odi_attribute", "odi_connection", "odi_step", "odi_load_plan_step");
 
+    /** The columns of the returned HCM mapping that the to-be and this gate read; it may have more. */
+    static final List<String> MAPPING = List.of("source_column_id", "fusion_table", "fusion_column", "decision",
+            "correct_fusion_table", "correct_fusion_column");
+
     private void stepFive() throws IOException {
         for (String f : List.of("mapping.csv")) {
             if (!group.exists(response(f))) {
-                add("hcm_mapping_missing", response(f), "", "the HCM team's mapping for the group is not here: the HCM team writes"
-                        + " it with hcm-response and a person copies its handover/hcm folder to " + Layout.HCM_RESPONSE);
+                add("hcm_mapping_missing", response(f), "", "the HCM mapping for the group is not here: give handover/r12-columns.csv"
+                        + " (hcm-request) to the HCM project, and copy the mapping it returns to " + Layout.HCM_RESPONSE);
+            }
+        }
+        // The mapping comes from another project: it must have the columns this step reads.
+        if (group.exists(response("mapping.csv"))) {
+            List<String[]> all = CsvReader.read(group.resolve(response("mapping.csv")));
+            List<String> header = all.isEmpty() ? List.of() : Arrays.asList(all.get(0));
+            for (String c : MAPPING) {
+                if (!header.contains(c)) {
+                    add("hcm_mapping_columns", response("mapping.csv"), c, "the HCM mapping has no column " + c + "; it needs " + MAPPING);
+                }
             }
         }
         // The mapping must be of the R12 list as it is now: the list may have changed since it was handed over.
@@ -985,7 +878,7 @@ public final class Checks {
         if (group.exists(response("mapping.csv"))) {
             for (String[] r : csv("r12-list.csv")) {
                 if (!mapped.contains(r[0])) {
-                    add("hcm_mapping_stale", response("mapping.csv"), r[0], "an R12 list column the HCM team's mapping"
+                    add("hcm_mapping_stale", response("mapping.csv"), r[0], "an R12 list column the HCM mapping"
                             + " does not hold: run hcm-request again and hand the new list over");
                 }
             }
@@ -1065,7 +958,7 @@ public final class Checks {
                 tcols.add(t[0]);
             }
         }
-        // What the new code may read: the Fusion columns the HCM team's mapping ends on.
+        // What the new code may read: the Fusion columns the HCM mapping ends on.
         Set<String> layout = new HashSet<>();
         for (Map<String, String> l : hcmRows(response("mapping.csv"))) {
             String[] t = target(l);

@@ -27,23 +27,23 @@ A group name is lower-case letters, digits and hyphens (for example `wf-nightly-
 
 1. Ask which tool (`infa` or `odi`), if the Operator has not said. If `knowledge/kb/<tool>/manifest.csv` does not exist, give the command `java -jar build/<tool jar>.jar extract knowledge/estates/<tool>` and stop.
 2. Read the `jar` line of `knowledge/kb/<tool>/manifest.csv`: it is your tool jar (`inf2py-infa` or `inf2py-odi`).
-3. Read `knowledge/kb/<tool>/errors.csv` only through `find` if you need it; never open it whole.
+3. Query the whole Knowledge Base only as below, with `--step 1`; never open its CSV files.
 
 ### 2. Find the mappings
 
-The Operator names the mappings and the group (for example "pick m_DIM_CUSTOMER and m_FACT_ORDER_DAILY, call it sales-core"). If either is missing, ask for it and wait; do not suggest one. Find each one's Row identifier with `java -jar build/<tool jar>.jar find knowledge/kb/<tool> objects --step 1 --name <mapping name>`. If a name matches mappings in more than one folder, ask which one is meant; if it matches none, say so. Never take a near match. If no group name was given, ask for one.
+The Operator names the mappings and the group (for example "pick m_DIM_CUSTOMER and m_FACT_ORDER_DAILY, call it sales-core"). If either is missing, ask for it and wait; do not suggest one. Find each one's Row identifier with `python tools/kb.py sql knowledge/kb/<tool> "SELECT row_id, kind, name, parent_id FROM objects WHERE name = '<mapping name>' COLLATE NOCASE" --step 1`. If a name matches mappings in more than one folder, ask which one is meant; if it matches none, say so. Never take a near match. If no group name was given, ask for one.
 
 ### 3. Record the group
 
-1. Write `<tool>/<group>/data/group.csv` with the header `"mapping_id"` and one row per chosen mapping, its Row identifier copied from a packet or from `find`.
+1. Write `<tool>/<group>/data/group.csv` with the header `"mapping_id"` and one row per chosen mapping, its Row identifier copied from a packet or from a query.
 2. Cut the group's step-1 slice:
 
 ```
 java -jar build/<tool jar>.jar slice knowledge/kb/<tool> --step 1 --group <tool>/<group>
 ```
 
-   If it exits `3`, read `slice/1/errors.csv` with `find <tool>/<group>/slice/1 errors --where kind=selection_not_found`: a mapping id was copied wrongly. Correct `data/group.csv` and cut again.
-3. Read `slice/1/units.csv` and each packet (one per entity the group loads), and `group_members.csv` through `find` (`--where reason=chosen`, then by object as needed).
+   If it exits `3`, run `python tools/kb.py sql <tool>/<group>/slice/1 "SELECT * FROM errors WHERE kind = 'selection_not_found'"`: a mapping id was copied wrongly. Correct `data/group.csv` and cut again.
+3. Read the `units` table and each packet (one per entity the group loads), and query `group_members` (`reason = 'chosen'`, then by object as needed).
 
 ### 4. Write the record of the group
 
@@ -51,9 +51,9 @@ Write `parts/groups/`:
 
 - `010.md`: `# Group <group>`. The entities it loads, the mappings chosen, and the sessions and workflows (or packages and load plans) that run them, each with its citation from `slice/1`. Say that the Operator chose it, and on what date the Operator chose it.
 - `020.md`: `## Not in the group`, for information, each cited: another mapping that loads one of the group's entities (the entity packet marks it "not in the group"), and another session of the same workflow, with the mapping it runs. **These are not questions:** the Operator chose the mappings, and nothing else is added unless the Operator says so.
-- `990-open-questions.md`: `## Open questions`, then a question only for what **the chosen mappings themselves** need and the export does not hold: a row of `slice/1/errors.csv` of kind `unresolved_reference` or `lineage_break` whose object belongs to a chosen mapping (a sequence, a reusable transformation, a knowledge module, a lookup table that is not exported). Find them with `find <tool>/<group>/slice/1 errors --where kind=unresolved_reference` and the same with `kind=lineage_break`, and skip a row about an object outside the chosen mappings (such as another session of the workflow whose mapping is missing): `020.md` lists it. Ask for the missing object by name. Gate 1 fails while such a question has no answer. If there is none, write `## Open questions` with nothing under it.
+- `990-open-questions.md`: `## Open questions`, then a question only for what **the chosen mappings themselves** need and the export does not hold: a row of `slice/1/errors.csv` of kind `unresolved_reference` or `lineage_break` whose object belongs to a chosen mapping (a sequence, a reusable transformation, a knowledge module, a lookup table that is not exported). Find them with `python tools/kb.py sql <tool>/<group>/slice/1 "SELECT * FROM errors WHERE kind IN ('unresolved_reference', 'lineage_break')" --full`, and skip a row about an object outside the chosen mappings (such as another session of the workflow whose mapping is missing): `020.md` lists it. Ask for the missing object by name. Gate 1 fails while such a question has no answer. If there is none, write `## Open questions` with nothing under it.
 
-`errors.csv` has no Row identifier of its own: cite the row concerned as `[kb:<object_id>]`, copying its `object_id` value from the `find` output. Gate 1 fails while a dependency the export does not hold has no answered question citing it this way.
+`errors.csv` has no Row identifier of its own: cite the row concerned as `[kb:<object_id>]`, copying its `object_id` value from the query output. Gate 1 fails while a dependency the export does not hold has no answered question citing it this way.
 
 ### 5. Join and gate
 

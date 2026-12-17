@@ -270,7 +270,7 @@ public final class OdiExtractTest {
      */
     public void testMappingCommandsMissingFunctionsAndMismatchedReferencesAreReported() throws Exception {
         Path estate = Paths2.temp("odi-cmd").resolve("odi-sample");
-        HcmTest.copyTree(Paths2.root().resolve("knowledge/estates/odi/odi-sample"), estate, p -> true);
+        Paths2.copyTree(Paths2.root().resolve("knowledge/estates/odi/odi-sample"), estate, p -> true);
         Path file = estate.resolve("project/EDW Loads/mapping/MAP_Load_ACCOUNT_D.xml");
         String xml = new String(java.nio.file.Files.readAllBytes(file), java.nio.charset.StandardCharsets.UTF_8);
         int at = xml.indexOf("<Field name=\"IOwnerMapProp\" type=\"com.sunopsis.sql.DbInt\"><![CDATA[997]]></Field>");

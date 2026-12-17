@@ -11,19 +11,19 @@ public final class StepFiveGateTest {
 
     /**
      * A project copy: the group folder with the HCM team's mapping as a person copied it in (inputs/hcm/), every slice
-     * cut again, gates 1 to 3 passed. Step 4 is the HCM team's and is not run here.
+     * cut again, gates 1 to 3 passed. The mapping is an input.
      */
     static Path project(String name) throws Exception {
         Path root = Paths2.temp("gate5-" + name);
         Path group = root.resolve(E + "/wf-nightly-sales");
-        HcmTest.copyTree(Paths2.root().resolve(E + "/wf-nightly-sales"), group,
+        Paths2.copyTree(Paths2.root().resolve(E + "/wf-nightly-sales"), group,
                 p -> !p.startsWith("slice") && !p.startsWith("checks"));
         StepGateTest.recordTestVerdictOnF1(group);
         Path kb = SliceTest.infaDumpKb();
         for (String step : List.of("1", "2", "3", "5")) {
             Check.equal(0, SliceTest.slice("inf2py-infa", kb, group, "--step", step).exit, "slice " + step);
             if (!step.equals("5")) {
-                Paths2.Run gate = HcmTest.common(root, "gate", step, group.toString());
+                Paths2.Run gate = Paths2.common(root, "gate", step, group.toString());
                 Check.equal(0, gate.exit, "gate " + step + ": " + gate.out);
             }
         }
@@ -31,7 +31,7 @@ public final class StepFiveGateTest {
     }
 
     static Paths2.Run gate5(Path root) throws Exception {
-        return HcmTest.common(root, "gate", "5", root.resolve(E + "/wf-nightly-sales").toString());
+        return Paths2.common(root, "gate", "5", root.resolve(E + "/wf-nightly-sales").toString());
     }
 
     public void testTheTestRunPassesGateFiveAndEachGapIsCaught() throws Exception {
@@ -76,6 +76,10 @@ public final class StepFiveGateTest {
         Files.write(tobe, good.getBytes(java.nio.charset.StandardCharsets.UTF_8));
         // Step 4 is the HCM team's (D129): gate 5 needs its mapping copied in, and of the R12 list as it is now.
         Path sheet = g.resolve("inputs/hcm/mapping.csv");
+        String returned = Files.readString(sheet);
+        Files.write(sheet, returned.replaceFirst("\"decision\"", "\"verdict\"").getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        Check.contains(gate5(root).out, "hcm_mapping_columns", "a returned mapping without a column the to-be reads");
+        Files.write(sheet, returned.getBytes(java.nio.charset.StandardCharsets.UTF_8));
         String whole = Files.readString(sheet);
         String firstRow = whole.split("\n")[1];
         Files.write(sheet, whole.replace(firstRow + "\n", "").getBytes(java.nio.charset.StandardCharsets.UTF_8));

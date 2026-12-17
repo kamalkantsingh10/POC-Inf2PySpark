@@ -1,6 +1,6 @@
 ---
 name: migration-review
-description: "Independent review of any migration output (groups, handout, handout confirmations, HCM mapping, as-is, to-be and later outputs): runs the step's gate, checks every citation against what the cited row says and that nothing of the group is missing, and writes only checks/<output>.review.csv. Run it in a new chat. Use when the Operator chooses 'Review an output' on any migration agent's menu."
+description: "Independent review of any migration output (groups, handout, handout confirmations, as-is, to-be and later outputs): runs the step's gate, checks every citation against what the cited row says and that nothing of the group is missing, and writes only checks/<output>.review.csv. Run it in a new chat. Use when the Operator chooses 'Review an output' on any migration agent's menu."
 ---
 
 # Review an output
@@ -18,7 +18,6 @@ Ask the Operator, if not given: the group folder `<tool>/<group>`, and the outpu
 | `groups` | `1` | `parts/groups/`, `data/group.csv` |
 | `handout` | `2` | `parts/handout/`, `data/handout.csv`, `data/r12-list.csv` |
 | `handout-confirmations` | `3` | `data/handout-confirmations.csv`, `questions/handout-confirmations.questions.md`, its answers in `inputs/answers/` and the response in `inputs/supplied/` |
-| `mapping` | `4` | `hcm/<group>/parts/mapping/`, `mapping.csv`, `join-paths.csv`, `evidence.csv` |
 | `as-is`, `to-be` | `5` | their parts and CSV companions |
 
 ## What you write
@@ -45,7 +44,7 @@ When you review again after corrections, keep the earlier rows, set the `resolut
 
 Take the output one part (or one batch of 50 CSV lines) at a time. For each statement and each line:
 
-1. For each `[kb:]` citation, run `find <tool>/<group>/slice/<step> <table> --id <row id>`, the table being the one the row identifier's kind belongs to (`objects` holds every object, with its `native_table`). Compare what the statement says with what the row says. An expression, filter or SQL that is not character for character the row's value is an `error`.
+1. For each `[kb:]` citation, query the row: `python tools/kb.py sql <tool>/<group>/slice/<step> "SELECT * FROM <table> WHERE row_id = '<row id>'" --full`; `SELECT table_name FROM kb_ids WHERE id = '<row id>'` names the table. Compare what the statement says with what the row says. An expression, filter or SQL that is not character for character the row's value is an `error`.
 2. A statement with no citation that states a fact is an `error`.
 3. A statement that goes beyond its row (a meaning, a reason, a likely value the row does not give) is a `question` when the point matters, else an `error` asking to remove it.
 4. For `[supplied:]`, read the cited part of the file; for `[answer:]`, the answer in `inputs/answers/<output>.answers.md`. A statement that does not follow from them is an `error`.

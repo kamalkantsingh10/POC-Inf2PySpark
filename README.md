@@ -1,12 +1,19 @@
 # POC-Inf2PySpark
 
-Migrates Informatica PowerCenter and ODI 12c mappings to PySpark on Microsoft Fabric / Synapse. First a Knowledge Base (CSV tables with schema files) is built once from the XML exports by a Java jar; agent workflows then work step by step on slices of it. The plan is in `Documents/planning-artifacts/` (migration plan, PRD, architecture spine, epics).
+Migrates Informatica PowerCenter and ODI 12c mappings to PySpark on Microsoft Fabric / Synapse, reading Oracle Fusion HCM in place of E-Business Suite R12.
 
-Built so far: Epics 1 to 5: the Informatica and ODI extractors, slices and packets, the gates, the HCM mapping, and the agent workflows of steps 1 to 5. Progress, decisions and every test run are in `Documents/implementation-artifacts/build-report.md`.
+1. A Java jar reads the XML exports once into a **Knowledge Base**, which is loaded into one **SQLite database** per tool.
+2. Agent workflows take one group of mappings step by step: handout, confirmation, as-is, to-be, design, code. Each queries its own slice with SQL.
+3. The **R12 to Fusion HCM mapping is made in a separate project**. This one sends it the R12 columns a group reads, and takes the mapping it returns as an input of the to-be.
+
+The project was rebooted on 2026-12-16. The current plan is in `Documents/planning-artifacts/`: `brief.md`, `prd.md`, `architecture.md`, `epics.md`. The first plan, with its build report, is in `Documents/archive/2026-11-26/`.
+
+Built so far: both extractors, slices and packets, the database and `sql`, the gates and workflows of steps 1, 2, 3 and 5.
 
 ## What you need
 
-- A JDK 11 or later (`java` and `javac` on the path). Nothing else: no Maven, Gradle or downloaded library.
+- A JDK 11 or later (`java` and `javac` on the path). No Maven, Gradle or downloaded library.
+- Python 3.8 or later with its built-in `sqlite3`, for `tools/kb.py`. Nothing is installed with `pip`. Check with `python -c "import sqlite3"`. The commands below say `python`; where only `python3` exists, use that.
 - The jars run on any Java 11+ runtime. They never use the network.
 
 ## Build the jars
@@ -22,7 +29,9 @@ This writes:
 |---|---|
 | `build/inf2py-infa.jar` | `extract`, `slice`, `find` for Informatica PowerCenter |
 | `build/inf2py-odi.jar` | `extract`, `slice`, `find` for ODI 12c |
-| `build/inf2py-common.jar` | `gate`, `find`, `assemble-doc`, `audit`, `hcm-import-fusion`, `hcm-request`, `hcm-response` |
+| `build/inf2py-common.jar` | `gate`, `find`, `assemble-doc`, `audit`, `hcm-request` |
+
+And one Python tool, `tools/kb.py`: `load` and `sql` (step 4 below).
 
 Other build targets:
 
@@ -36,36 +45,29 @@ Other build targets:
 
 ## Folders: one for the knowledge, one per team
 
-Four folders, and nothing else to look for (decision D129).
-
 ```
-knowledge/                   collected and built once, before any group starts; then left alone
+knowledge/                   built once, before any group starts; then left alone
   estates/
     infa/                    every PowerCenter file handed over (XML exports, .prm files), in any sub-folders
     odi/                     every ODI Smart Export file handed over, in any sub-folders
-    hcm/                     every HCM file collected for step 4: R12 and Fusion metadata, rules, golden mappings,
-                             settings, reviews, the SQL that produces them (queries/), Oracle documents (ref/, git-ignored)
-  kb/
-    infa/                    the Informatica Knowledge Base, written by extract (git-ignored: rebuild it with extract)
-    odi/                     the ODI Knowledge Base
-    hcm/                     the Fusion column list, built from the Fusion export by hcm-import-fusion
+  kb/                        git-ignored: rebuild it with extract
+    infa/   infa.sqlite      the Informatica Knowledge Base: the CSV files extract writes, and the database you query
+    odi/    odi.sqlite       the ODI Knowledge Base
 
-infa/<group>/                the Informatica team: one folder per group (steps 1, 2, 3 and 5)
-odi/<group>/                 the ODI team: one folder per group (steps 1, 2, 3 and 5)
-hcm/<group>/                 the HCM team: one folder per group (step 4)
-hcm/master/decisions.csv     every decision the HCM team has made, so no later group asks again
+infa/<group>/                the Informatica team: one folder per group
+odi/<group>/                 the ODI team: one folder per group
 ```
 
-There is one dump per tool: everything Informatica in `knowledge/estates/infa/`, everything ODI in `knowledge/estates/odi/`, and one set of HCM files for both. A group is a set of mappings taken out of a dump; it has a folder with the same name under its tool's team and under `hcm/`.
+There is one dump per tool. A group is a set of mappings taken out of a dump.
 
-**The three teams hand files to each other by hand.** No command of one team reads another team's folder:
+**The HCM mapping goes out and comes back by hand.** No command here reads the HCM project's folders:
 
-| When | Who runs | It writes | A person copies it to |
-|---|---|---|---|
-| after gate 2 (better: after gate 3) | the tool's team: `hcm-request <tool>/<group>` | `<tool>/<group>/handover/r12-columns.csv`: the R12 columns the group reads | `hcm/<group>/inputs/r12-columns.csv` |
-| after gate 4 | the HCM team: `hcm-response --group hcm/<group>` | `hcm/<group>/handover/hcm/`: `mapping.md` and `mapping.csv` (the mapping, for people and for the tools), `extract-request.md` and `extract-request.csv` (what will be delivered, file by file, once the HCM team has filled it in) | `<tool>/<group>/inputs/hcm/` |
+| When | What | File |
+|---|---|---|
+| after gate 3 (or gate 2, to start early) | `hcm-request <tool>/<group>` writes the R12 columns the group reads; a person gives the file to the HCM project | `<tool>/<group>/handover/r12-columns.csv` |
+| before the to-be | a person copies the returned mapping in | `<tool>/<group>/inputs/hcm/mapping.csv`, with `mapping.md` (the same in words) |
 
-Gate 5 fails while the mapping is not in `inputs/hcm/`, or does not hold every column of the group's R12 list as it is now (so a handout corrected after the request means a new request).
+`mapping.csv` needs at least the columns `source_column_id, fusion_table, fusion_column, decision, correct_fusion_table, correct_fusion_column`. Gate 5 fails while it is missing, lacks one of them, or does not hold every column of the group's R12 list as it is now (so a handout corrected after the request means a new request).
 
 ## Inputs
 
@@ -75,52 +77,23 @@ Every input is a file someone hands over; neither the jars nor the agents connec
 
 | Input | Where it goes | How to get it |
 |---|---|---|
-| The full PowerCenter repository export: every folder, with dependencies, as XML | `knowledge/estates/infa/` | Repository Manager → Export Objects, or `pmrep objectexport -i <list> -m -s -b -r` (migration plan, section 5) |
+| The full PowerCenter repository export: every folder, with dependencies, as XML | `knowledge/estates/infa/` | Repository Manager → Export Objects, or `pmrep objectexport -i <list> -m -s -b -r` (archived migration plan, section 5) |
 | The PowerCenter parameter files (`.prm`) the sessions use | `knowledge/estates/infa/parameters/` | Copied from the Integration Service host; they are not in the repository |
 | The full ODI 12c export: work repository (projects, models, mappings, packages, scenarios, load plans, knowledge modules, variables) and master repository (topology) | `knowledge/estates/odi/` | ODI Studio → Export the Work Repository and Export the Master Repository, **without cipher data** |
 
 Leave passwords out of the exports where the tool allows it. Any credential or cipher text that does arrive is withheld by the jars and never written.
 
-**Needed later (the steps of Epics 3 to 7, not built yet):**
+**Needed for each group:**
 
 | Input | Where it goes | Step | Who provides it |
 |---|---|---|---|
-| The choice of a group (which mappings and workflows to take first) | `<tool>/<group>/` | 1 | Operator |
+| The choice of a group (which mappings to take) | `<tool>/<group>/` | 1 | Operator |
 | Confirmations and corrections of the source-to-target handout | recorded by Mary | 3 | Owner of the group's workflows |
-| The HCM files: R12 and Fusion metadata, the Fusion column list, the HCM team's rules, decisions and reviews (next section) | `knowledge/estates/hcm/` | 4 | R12 DBA, Fusion technical team, HCM team |
-| The group's R12 columns, from the tool's team to the HCM team | `hcm/<group>/inputs/r12-columns.csv` | 4 | a person, copying `<tool>/<group>/handover/r12-columns.csv` |
-| The group's HCM mapping, from the HCM team back to the tool's team | `<tool>/<group>/inputs/hcm/` | 5 | a person, copying `hcm/<group>/handover/hcm/` |
+| **The R12 to Fusion HCM mapping** of the group's columns | `<tool>/<group>/inputs/hcm/` | 5, to-be | The HCM project |
 | Anything the export does not hold that a step asks for: stored procedure code, custom knowledge module SQL, a missing mapping, a sequence definition | `<tool>/<group>/inputs/supplied/` | 2 to 7 | Operator |
-| Answers to open questions | `<group folder>/inputs/answers/<output>.answers.md` | every step | Operator or the person named in the question |
+| Answers to open questions | `<tool>/<group>/inputs/answers/<output>.answers.md` | every step | Operator or the person named in the question |
 
 No step goes on while one of its open questions has no answer: missing material is asked for, never guessed.
-
-### The HCM files (step 4)
-
-Step 4 finds, for each R12 column a group reads, where it is held in Fusion HCM. **Mary works it from a checklist, as an analyst would for senior colleagues: one column at a time, from every source that can be arranged, ending in one pack the HCM team can decide from quickly.** The tool checks only two things: every Fusion name she writes exists, and every quote she gives is in its source (decision D135). Who does what is in [`docs/hcm-step-4-where-everything-comes-from.md`](docs/hcm-step-4-where-everything-comes-from.md).
-
-Everything collected goes in `knowledge/estates/hcm/`: one set of files for every group of both tools.
-
-**Needed, in a fixed layout** (all from queries we supply, in `knowledge/estates/hcm/queries/`):
-
-| Who | Runs | File |
-|---|---|---|
-| R12 DBA | `r12-columns.sql` on a read-only account | `r12/columns.csv`: the R12 columns and what each means |
-| Fusion technical team | `fusion-columns.sql` as a BI Publisher data model | `fusion/columns-export.csv`: the Fusion columns of your release, the only names that may be used |
-| Fusion technical team | the release from *About This Application* | `fusion/release.txt` |
-
-**Sources, in any text form** (none is required; each one missing means more columns marked "unsure"):
-
-| Who | What | Where |
-|---|---|---|
-| HCM team | The conversion (data migration) mapping, their own mapping notes, design documents, configuration workbooks | `evidence/`, no fixed layout |
-| Operator | Oracle guides, HCM Data Loader object documentation, white papers, support notes, downloaded by hand | `ref/` (git-ignored) |
-| R12 DBA, Fusion technical team | Flexfield and lookup definitions | `r12/`, `fusion/` |
-| Fusion technical team, R12 functional team | **Custom attributes**: extensible flexfields in Fusion, extra and special information types in R12, with what each holds and where it is stored. They decide where R12 custom columns went | `evidence/` |
-| Fusion technical team, HCM team | The list of **database items (DBIs)**, and the **extract definitions that exist**: for the extract request | `evidence/` |
-| HCM team | From what date Fusion holds history | `history.csv` |
-
-A workbook, PDF or Word file cannot be quoted as it is: save an Oracle web page or a Word file as HTML, a workbook as CSV, a PDF as text (the table is in `knowledge/estates/hcm/queries/README.md`). Every query returns metadata or configuration, never HR data, and nothing in this project connects to R12, Fusion or the web. The HCM Extract itself is built by the HCM team; step 4 gives them the request to build it from (`extract-request.md`).
 
 ## Step 1: put the exports in the knowledge folder
 
@@ -199,27 +172,23 @@ The shared tables, the same for both tools, are `objects`, `dependencies`, `enti
 
 Credentials and cipher text are never written: the value is left empty and the row's `withheld` column is `true`.
 
-## Step 4: look rows up with `find`
+## Step 4: query it with SQL
 
-Use `find` instead of opening a large CSV. It prints at most 50 rows, each with a `citation` column ready to copy, then `more: <n>` when more matched. On a whole Knowledge Base it needs `--step 1` (only step 1, picking a group, reads the whole estate); every other step uses `find` on its own slice (next section).
+Nobody queries the CSV files. `tools/kb.py` loads a Knowledge Base or a slice into a SQLite database beside its folder and runs one read-only `SELECT`:
 
 ```bash
-# by Row identifier
-java -jar build/inf2py-infa.jar find knowledge/kb/infa sources --id "infa::source::SALES_DW.CRM_ORA.CUSTOMERS" --step 1
-
-# by name, with * and ? (case is ignored)
-java -jar build/inf2py-infa.jar find knowledge/kb/infa targets --name "dim_*" --step 1
-
-# by one column's exact value
-java -jar build/inf2py-infa.jar find knowledge/kb/infa column_lineage --where "target_column_id=infa::tcol::SALES_DW.DIM_CUSTOMER.EMAIL" --step 1
-
-# ODI native tables name their objects in their own columns (table_name, col_name, ...): use --where,
-# or search every object by name through the shared objects table
-java -jar build/inf2py-odi.jar  find knowledge/kb/odi odi_datastores --where "table_name=CUSTOMER_D" --step 1
-java -jar build/inf2py-odi.jar  find knowledge/kb/odi objects --name "*CUSTOMER*" --step 1
+python tools/kb.py sql knowledge/kb/infa "SELECT name, rows FROM kb_tables WHERE rows > 0" --step 1
+python tools/kb.py sql knowledge/kb/infa "SELECT column_name, meaning, ref_table, note FROM schema WHERE table_name = 'column_lineage'" --step 1
+python tools/kb.py sql infa/wf-nightly-sales/slice/5 "SELECT hop, from_object_id, expression FROM column_lineage WHERE target_column_id = 'infa::tcol::SALES_DW.DIM_CUSTOMER.EMAIL' ORDER BY CAST(hop AS INTEGER)"
 ```
 
-`--name` works on tables that have a `name` column; the shared `objects` table has one for every object of both tools. An unknown table or column makes `find` list the tables or columns that exist and exit with code `2`. Both jars' `find` work on any Knowledge Base.
+- It loads the database by itself when it is missing or the CSV files changed. `python tools/kb.py load <folder>` does only that.
+- A row identifier prints as its citation, `[kb:...]`. 50 rows are printed (`--limit`), long values are cut (`--full`), and the count is always of all rows.
+- A whole Knowledge Base needs `--step 1`: every other step queries its own slice.
+- In a slice, the table `hcm_mapping` is the group's returned HCM mapping, ready to join.
+- `python tools/kb.py --help` lists the tables the loader adds. Any SQLite program opens the `.sqlite` files too.
+
+The jars still write and read the CSV files (the gates and `slice` do); their `find` command stays as a fallback for a machine without Python.
 
 ## Step 5: cut a slice for a group
 
@@ -241,7 +210,7 @@ Each migration step is a workflow on an existing BMAD agent's menu in GitHub Cop
 | Mary | M1 | 1 Pick a group: you give the list of mappings and a name; Mary records it and never proposes one | `data/group.csv`, `groups.md` |
 | Mary | M2 | 2 Source-to-target handout | `handout.md`, `data/handout.csv`, `data/r12-list.csv` |
 | Mary | M3 | 3 Record the owner's confirmation | `data/handout-confirmations.csv` |
-| Mary | M4 | 4 HCM mapping, in the HCM team's folder: a checklist, one R12 column at a time, from every source there is | `hcm/<group>/mapping.md`, `mapping.csv`, `join-paths.csv`, `evidence.csv`, then `hcm/<group>/handover/hcm/` |
+| a person | | 4 The HCM mapping, made in the HCM project: send the request, copy the result in | `handover/r12-columns.csv`, `inputs/hcm/` |
 | Winston | W5, W6 | 5 As-is, to-be | `as-is.md`, `to-be.md`, `data/as-is-not-described.csv`, `data/to-be.csv` |
 | every agent | MV | Review an output, in a new chat | `checks/<output>.review.csv` |
 
@@ -254,8 +223,8 @@ infa/wf-nightly-sales/
   inputs/      what people hand over for the group:
     supplied/    files you hand over: the owner's response, a stored procedure's code, a parameter file
     answers/     answers to the open questions (groups.answers.md, handout.answers.md, ...)
-    hcm/         the HCM team's mapping for the group, copied from hcm/<group>/handover/hcm/: read mapping.md
-  handover/    r12-columns.csv: what you give the HCM team (written by hcm-request)
+    hcm/         the mapping the HCM project returned: read mapping.md
+  handover/    r12-columns.csv: what you give the HCM project (written by hcm-request)
   questions/   the open questions of a CSV output (handout-confirmations.questions.md)
   data/        the same content as data, for the gates and the next steps (handout.csv, r12-list.csv, ...)
   parts/       what the agents write the documents from (you never need to open these)
@@ -263,25 +232,11 @@ infa/wf-nightly-sales/
   slice/       each step's share of the Knowledge Base, cut again when needed
 ```
 
-The HCM team's folder for the same group:
-
-```
-hcm/wf-nightly-sales/
-  mapping.md                 the pack: read this (assembled from parts/mapping/, written by Mary)
-  mapping.csv                the one sheet: Mary's proposal, and the HCM team's decision beside it
-  join-paths.csv             which Fusion tables hold each old table, and how they join
-  extract-request.md, .csv   what the group needs delivered from Fusion: for whoever builds the HCM Extract
-  evidence.csv               every passage quoted, with its file
-  inputs/r12-columns.csv     the R12 columns to map, copied from the tool team's handover/
-  handover/hcm/              mapping.md and mapping.csv, to give back (written by hcm-response)
-  checks/                    gate 4's findings and record
-```
-
 **When to open which folder:**
 
 | When you want to ... | Open |
 |---|---|
-| read what a step produced, or send it to someone (the owner, the HCM team, a developer) | the documents at the top: `groups.md`, `handout.md`, `as-is.md`, `to-be.md` |
+| read what a step produced, or send it to someone (the owner, a developer) | the documents at the top: `groups.md`, `handout.md`, `as-is.md`, `to-be.md` |
 | filter or sort the source-to-target mapping in a spreadsheet: which target column comes from which source column, its types, kind, rule and the owner's verdict | `source-to-target.csv` (written by `assemble-doc` with the handout; never edit it) |
 | see what needs the owner's decision (behaviour fully described that may be wrong or cannot be copied as it is) | the handout's `## Findings for the owner` section, and `data/findings.csv`; the owner's verdicts in `data/finding-verdicts.csv` after step 3 |
 | see which questions are open, and what is asked | the `## Open questions` section at the end of the document (for step 3: `questions/handout-confirmations.questions.md`) |
@@ -297,7 +252,7 @@ hcm/wf-nightly-sales/
 
 **`source-to-target.csv`** has one row per source column of each handout line: `line_id, mapping, target_table, target_column, target_type, kind, source_table, source_column, source_type, through, rule, description, also_depends_on, sql_override, confirmation, owner_note, lineage`. `description` is the rule in plain words; `also_depends_on` lists the other tables and columns that decide the value or which rows reach it (lookup tables, filter, join, router and group-by columns); `sql_override` names the SQL override item that fills the column; `lineage` is the whole path from the source column to the target, every port and transformation, with each expression where it is applied, through mapplets too. It is rebuilt with the handout, so it never differs from it.
 
-You only ever **write** into `inputs/` (a supplied file, or the other team's hand-over). Answers go in the chat, and the agent records them; everything else is written by the agents and the jar.
+You only ever **write** into `inputs/` (a supplied file, or the returned HCM mapping). Answers go in the chat, and the agent records them; everything else is written by the agents and the jar.
 
 
 Each workflow checks the previous step's record, cuts its own slice, works one unit at a time, writes parts that `assemble-doc` joins, raises open questions instead of guessing, and ends with its gate:
@@ -317,7 +272,6 @@ java -jar build/inf2py-common.jar audit infa/wf-nightly-sales           # every 
 | `migration-flow-check` | Mary, step 2 | the deep pass over one mapping's whole flow: descriptions, depends-on, corrections, findings, questions |
 | `migration-as-is-unit` | Winston, step 5 | writes one unit's as-is part (a mapping, mapplet or workflow) and returns the rows left out and its questions |
 | `migration-quote-check` | Mary step 2, Winston step 5 | checks one part against its packet: every quote character for character, every citation |
-| `migration-hcm-table` | Mary, step 4 | one R12 table: its join path and a proposed row for each column, from every source |
 
 A helper never answers a question and never writes `data/`, `questions/`, `checks/` or anything under `inputs/`; the calling agent checks what it returns, writes the files and gates as usual. Turn sub-agents on once:
 
@@ -327,26 +281,17 @@ A helper never answers a question and never writes `data/`, `questions/`, `check
 
 Without sub-agents, Mary does the deep pass herself; the gates are the same either way.
 
-**Steps 2 and 3, as the Operator** (the full sub-steps, with who does what, are in the migration plan, section 2, "The handout and its confirmation, sub-step by sub-step"):
+**Steps 2 and 3, as the Operator** (the full sub-steps are in the archived migration plan, section 2):
 
 1. Start "Source-to-target handout" (M2). Mary writes `handout.md` and raises open questions.
 2. Answer the questions **in the chat**, or put a requested file (procedure code, parameter file) in `inputs/supplied/` and name it. Mary records your words and gates again.
 3. Send `handout.md` to the owner of the workflows, asking them to check each line **and to give a verdict on each finding** (its "Findings for the owner" section): keep, change (and how), or decide in the design (and by whom). Save their reply **as a file** in `inputs/supplied/`, word for word (a reply pasted in the chat is not enough: the confirmations and verdicts must cite it).
 4. Start "Record handout confirmation" (M3). Mary marks each line confirmed, corrected or open. Get each open line answered by the person named, in the chat or as a file.
-5. When gate 3 passes, the as-is can start. For step 4, run `java -jar build/inf2py-common.jar hcm-request <tool>/<group>` and give `handover/r12-columns.csv` to the HCM team (it may already be given after gate 2, to let them start early).
+5. When gate 3 passes, the as-is can start. For the HCM mapping, cut slice 4, run `java -jar build/inf2py-common.jar hcm-request <tool>/<group>` and give `handover/r12-columns.csv` to the HCM project (after gate 2 already, to let it start early). The to-be starts when the mapping is back in `inputs/hcm/`.
 
-**Step 4, as the HCM team:**
+A step does not pass while one of its questions is open. Answers are recorded in `inputs/answers/<output>.answers.md`, only from what a person says.
 
-1. Collect what you can (see "The HCM files" above), then once: `java -jar build/inf2py-common.jar hcm-import-fusion`.
-2. Copy the tool team's request to `hcm/<group>/inputs/r12-columns.csv` and start "HCM mapping" (M4). Mary first tells you which sources she has, which she cannot read and which are missing.
-3. Read `hcm/<group>/mapping.md`. It starts with the rows that need your judgement, each with the source quoted and linked.
-4. Open `hcm/<group>/mapping.csv` in Excel and fill the `decision` column (`ok` or `change`), the correct table and column for a change, and your name. Give it back to Mary.
-4a. To build the HCM Extract, read `hcm/<group>/extract-request.md`: it lists every Fusion column the group needs, block by block, with the rows and the links between blocks, and what is still to be agreed. Fill the delivery columns of `extract-request.csv` (database item, extract, block, file, column in the file).
-5. Mary records your decisions, runs `gate 4 hcm/<group>` and `hcm-response --group hcm/<group>`, and tells you to give `hcm/<group>/handover/hcm/` to the tool's team, who copy it as `<tool>/<group>/inputs/hcm/` before the to-be.
-
-A step does not pass while one of its questions is open. Answers are recorded in `inputs/answers/<output>.answers.md`, only from what a person says. Step 4's inputs come from people: see "The HCM inputs" above and `knowledge/estates/hcm/queries/README.md`.
-
-The test runs are in `infa/wf-nightly-sales/` and `odi/account-d/` (the two phase-1 groups, on public samples) and `infa/job-d/` (a hand-made export on R12 HR tables), with their step 4 in `hcm/<group>/`. **To see a real-looking HCM mapping, open [`hcm/job-d/mapping.md`](hcm/job-d/mapping.md)**: it has renamed tables, joins, a split, columns with no equivalent and columns out of scope; the two sample groups map each table to itself; every answer and confirmation in them is test data, marked `TEST`.
+The test runs are in `infa/wf-nightly-sales/` and `odi/account-d/` (the two phase-1 groups, on public samples) and `infa/job-d/` (a hand-made export on R12 HR tables). Their HCM mappings in `inputs/hcm/` are test data made before the HCM step moved out; links inside them to `knowledge/estates/hcm/` no longer lead anywhere. Every answer and confirmation in them is test data, marked `TEST`.
 
 ## Step 7: confirm the extractor (once per estate type)
 
@@ -367,7 +312,8 @@ Each report compares the export with the Knowledge Base object type by object ty
 | `skills/`, `.agents/skills/`, `_bmad/custom/` | the agent workflows (edited in `skills/` only), their copies for Copilot, the agents' menus |
 | `infa/`, `odi/` | each tool team's groups, step by step (slices git-ignored) |
 | `knowledge/kb/` | Knowledge Bases written by `extract` (git-ignored) |
-| `knowledge/estates/hcm/` | the collected step-4 files, the SQL and templates that produce them (`queries/`), downloaded Oracle documents (`ref/`, git-ignored) |
-| `hcm/` | the HCM team's groups (step 4), and `master/decisions.csv`, the HCM team's decisions for all groups |
-| `Documents/planning-artifacts/` | brief, migration plan, PRD, architecture, epics |
-| `Documents/implementation-artifacts/` | build report, build rules, confirmation reports, sprint status, test logs |
+| `tools/` | `kb.py`: the SQLite database and `sql`; its tests |
+| `docs/reference/` | the design note for the R12 to Fusion HCM mapping, which the HCM project follows |
+| `Documents/planning-artifacts/` | the current plan: brief, PRD, architecture, epics; `hcm-carve-out/` is the plan for the HCM project |
+| `Documents/implementation-artifacts/` | sprint status, the extractor confirmation reports |
+| `Documents/archive/2026-11-26/` | the first plan and its build report |
