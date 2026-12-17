@@ -69,6 +69,7 @@ Files are the only thing that passes between parts. The jars write and check; `k
 | 3. Check | Script | Refuses an item not read, a quote or name that is not in the SQL, and a name standing where a table stands that has no row. Then writes `source-tables.csv` and `source-columns.csv` |
 
 - **The agent** is a new one, copied from Mary (`bmad-agent-analyst`), with a name and a menu of its own. BMAD fixes Mary's name in her own files and overwrites them on every update, so the copy is a custom agent with its own files: a skill folder (`SKILL.md`, `customize.toml`) and a `.github/agents/` entry for Copilot. Mary keeps steps 1, 2 and 3. The workflow itself is edited under `skills/`, as every other (AD-18).
+- **Only step f is on its menu.** Steps a to e (copy, extract, load, read the issues, check) are run by hand, as `docs/workflow-to-execute.md` gives them (decided 2026-12-17). When the Knowledge Base is missing, the agent says which steps to run and stops.
 - **When the agent cannot run commands** on the user's machine, the step stops and says so. It does not hand the commands to the user.
 - **Open questions, never guesses:** a table name filled in at run time (`$$TAB`, `#VAR`, ODI code), a procedure whose code is not in the export, a withheld value. The list is not complete while one is open.
 - **Each table says where it was found** (mapping, lookup or SQL), what reads it, and whether one of our own mappings also loads it: such a table is not a true source.
